@@ -8,21 +8,45 @@ import {
   Clock,
   Send,
   CheckCircle2,
+  AlertCircle,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { SocialLinks } from '@/components/social-links';
+import { apiClient } from '@/lib/api-client';
 
 export default function ContactPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState('General Enquiry');
   const [message, setMessage] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setError(null);
+    try {
+      setSubmitting(true);
+      await apiClient('/enquiries', {
+        method: 'POST',
+        body: JSON.stringify({
+          name: name.trim(),
+          email: email.trim(),
+          topic,
+          message: message.trim(),
+        }),
+      });
+      setSubmitted(true);
+    } catch (err: any) {
+      setError(
+        err?.message ||
+          'Unable to send your enquiry right now. Please email admin@oasisamusementhub.com directly.',
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -70,7 +94,7 @@ export default function ContactPage() {
                 <div>
                   <div className="font-bold text-white">Email Enquiries</div>
                   <div className="text-slate-400 mt-0.5">
-                    bookings@oasisamusementhub.com
+                    admin@oasisamusementhub.com
                   </div>
                 </div>
               </div>
@@ -116,6 +140,15 @@ export default function ContactPage() {
                 <h2 className="text-xl font-black text-white">
                   Send Us an Enquiry
                 </h2>
+                {error && (
+                  <div
+                    role="alert"
+                    className="p-3.5 rounded-xl bg-red-500/15 border border-red-500/40 text-red-200 text-xs flex items-center gap-2"
+                  >
+                    <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />
+                    <span>{error}</span>
+                  </div>
+                )}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-bold text-slate-300 mb-1">
@@ -172,9 +205,11 @@ export default function ContactPage() {
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-oasis-purple to-oasis-coral text-white shadow-lg"
+                  disabled={submitting}
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl font-black text-xs sm:text-sm bg-gradient-to-r from-oasis-purple to-oasis-coral text-white shadow-lg disabled:opacity-60"
                 >
-                  <Send className="w-4 h-4" /> Send Enquiry
+                  <Send className="w-4 h-4" />
+                  {submitting ? 'Sending Enquiry...' : 'Send Enquiry'}
                 </button>
               </form>
             )}
