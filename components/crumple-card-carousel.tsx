@@ -7,8 +7,6 @@ import * as THREE from 'three';
 import {
   ChevronLeft,
   ChevronRight,
-  SlidersHorizontal,
-  RotateCcw,
   Sparkles,
   Ticket,
   ArrowUpRight,
@@ -315,12 +313,10 @@ export function CrumpleCardCarousel({
   const router = useRouter();
   const stageRef = useRef<HTMLDivElement | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [showControls, setShowControls] = useState(false);
   const [navigatingTo, setNavigatingTo] = useState<'details' | 'book' | null>(null);
   const isPausedRef = useRef(false);
 
-  // Live interactive state mapped directly to the API Reference props
-  const [cfg, setCfg] = useState({
+  const cfg = {
     background,
     imageY,
     hold,
@@ -334,12 +330,10 @@ export function CrumpleCardCarousel({
     bounce,
     hover,
     speed,
-  });
+  };
 
   const cfgRef = useRef(cfg);
-  useEffect(() => {
-    cfgRef.current = cfg;
-  }, [cfg]);
+  cfgRef.current = cfg;
 
   // Ref for imperative step navigation (Prev / Next buttons or dot clicks)
   const navStepRef = useRef<(delta: number) => void>(() => {});
@@ -1101,289 +1095,11 @@ export function CrumpleCardCarousel({
                     </>
                   )}
                 </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowControls((prev) => !prev)}
-                  title="Customize Crumple Carousel Props"
-                  className={`p-2.5 rounded-xl text-xs font-bold transition-all ${
-                    showControls
-                      ? 'bg-oasis-cyan text-oasis-navy'
-                      : 'bg-white/5 text-slate-300 hover:text-white'
-                  }`}
-                >
-                  <SlidersHorizontal className="w-4 h-4" />
-                </button>
               </div>
             </div>
           </div>
         )}
       </div>
-
-      {/* Optional Live Controls Panel (Maps 1:1 to API Reference Sliders & Color Picker) */}
-      {showControls && (
-        <div className="p-6 rounded-2xl bg-oasis-card border border-slate-800 space-y-5 text-xs">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-            <div>
-              <h4 className="font-black text-sm text-white">
-                Crumple Card Carousel — Live Shader &amp; Layout Controls
-              </h4>
-              <p className="text-slate-400 text-[11px]">
-                All controls map directly to the component props (`background`,
-                `imageY`, `hold`, `crumple`, `itemWidth`, `itemHeight`, `gap`,
-                `radius`, `dragSens`, `direction`, `bounce`, `hover`, `speed`).
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={() =>
-                setCfg({
-                  background: 'transparent',
-                  imageY: 0,
-                  hold: 3600,
-                  crumple: 100,
-                  itemWidth: 507,
-                  itemHeight: 400,
-                  gap: -90,
-                  radius: 14,
-                  dragSens: 100,
-                  direction: 'horizontal',
-                  bounce: 0,
-                  hover: 50,
-                  speed: 6,
-                })
-              }
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-oasis-navy hover:bg-oasis-navyLight text-slate-300 border border-slate-700 font-bold"
-            >
-              <RotateCcw className="w-3.5 h-3.5" /> Reset Defaults
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>crumple (Crease Depth)</span>
-                <span className="text-oasis-cyan">{cfg.crumple}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={160}
-                value={cfg.crumple}
-                onChange={(e) =>
-                  setCfg({ ...cfg, crumple: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>speed (Animation Speed)</span>
-                <span className="text-oasis-cyan">{cfg.speed}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={40}
-                value={cfg.speed}
-                onChange={(e) =>
-                  setCfg({ ...cfg, speed: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>hold (Centre Hold ms)</span>
-                <span className="text-oasis-cyan">{cfg.hold}</span>
-              </div>
-              <input
-                type="range"
-                min={100}
-                max={2500}
-                step={50}
-                value={cfg.hold}
-                onChange={(e) =>
-                  setCfg({ ...cfg, hold: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>gap (Card Spacing px)</span>
-                <span className="text-oasis-cyan">{cfg.gap}</span>
-              </div>
-              <input
-                type="range"
-                min={-150}
-                max={240}
-                value={cfg.gap}
-                onChange={(e) =>
-                  setCfg({ ...cfg, gap: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>itemWidth (px)</span>
-                <span className="text-oasis-cyan">{cfg.itemWidth}</span>
-              </div>
-              <input
-                type="range"
-                min={320}
-                max={680}
-                value={cfg.itemWidth}
-                onChange={(e) =>
-                  setCfg({ ...cfg, itemWidth: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>itemHeight (px)</span>
-                <span className="text-oasis-cyan">{cfg.itemHeight}</span>
-              </div>
-              <input
-                type="range"
-                min={260}
-                max={520}
-                value={cfg.itemHeight}
-                onChange={(e) =>
-                  setCfg({ ...cfg, itemHeight: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>radius (Corner Radius)</span>
-                <span className="text-oasis-cyan">{cfg.radius}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={60}
-                value={cfg.radius}
-                onChange={(e) =>
-                  setCfg({ ...cfg, radius: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>hover (Pointer Tilt)</span>
-                <span className="text-oasis-cyan">{cfg.hover}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={100}
-                value={cfg.hover}
-                onChange={(e) =>
-                  setCfg({ ...cfg, hover: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>bounce (Overshoot)</span>
-                <span className="text-oasis-cyan">{cfg.bounce}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={90}
-                value={cfg.bounce}
-                onChange={(e) =>
-                  setCfg({ ...cfg, bounce: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>dragSens (Drag Sensitivity)</span>
-                <span className="text-oasis-cyan">{cfg.dragSens}</span>
-              </div>
-              <input
-                type="range"
-                min={20}
-                max={200}
-                value={cfg.dragSens}
-                onChange={(e) =>
-                  setCfg({ ...cfg, dragSens: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <label className="space-y-1">
-              <div className="flex justify-between text-slate-300 font-semibold">
-                <span>imageY (Vertical Offset)</span>
-                <span className="text-oasis-cyan">{cfg.imageY}</span>
-              </div>
-              <input
-                type="range"
-                min={-120}
-                max={120}
-                value={cfg.imageY}
-                onChange={(e) =>
-                  setCfg({ ...cfg, imageY: Number(e.target.value) })
-                }
-                className="w-full accent-cyan-400"
-              />
-            </label>
-
-            <div className="flex items-center justify-between gap-3 pt-2">
-              <label className="space-y-1 flex-1">
-                <span className="block text-slate-300 font-semibold">
-                  direction
-                </span>
-                <select
-                  value={cfg.direction}
-                  onChange={(e) =>
-                    setCfg({
-                      ...cfg,
-                      direction: e.target.value as 'horizontal' | 'vertical',
-                    })
-                  }
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-oasis-navy border border-slate-700 text-white"
-                >
-                  <option value="horizontal">horizontal</option>
-                  <option value="vertical">vertical</option>
-                </select>
-              </label>
-
-              <label className="space-y-1">
-                <span className="block text-slate-300 font-semibold">
-                  background
-                </span>
-                <input
-                  type="color"
-                  value={cfg.background}
-                  onChange={(e) =>
-                    setCfg({ ...cfg, background: e.target.value })
-                  }
-                  className="h-8 w-14 rounded cursor-pointer bg-transparent border border-slate-700"
-                />
-              </label>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
