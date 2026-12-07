@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { OasisChatbot } from '@/components/oasis-chatbot';
 
 export const metadata: Metadata = {
   title: 'Oasis Amusement Park | Unleash The Fun',
@@ -20,6 +21,7 @@ export default function RootLayout({
         className="min-h-screen bg-oasis-navy text-foreground antialiased selection:bg-oasis-purple selection:text-white"
       >
         {children}
+        <OasisChatbot />
       </body>
     </html>
   );
