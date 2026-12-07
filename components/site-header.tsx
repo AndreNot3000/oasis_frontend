@@ -82,10 +82,10 @@ export function SiteHeader() {
 
           <div className="hidden lg:block text-right leading-tight whitespace-nowrap">
             <a
-              href="tel:+2348035382620"
+              href="tel:+2348034551546"
               className="block text-xs font-extrabold text-white tracking-wide hover:text-cyan-300 transition-colors"
             >
-              +2348035382620
+              08034551546
             </a>
             <span className="block text-[10px] text-slate-400">
               10:00–22:00 • Lagere, Ile-Ife

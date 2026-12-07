@@ -111,7 +111,7 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p className="text-slate-400">
               Oasis Amusement Park — Plot 8, Lagere, Ile-Ife, Osun State •
-              Phone: <strong>+2348035382620</strong> • Email:{' '}
+              Phone: <strong>08034551546</strong> • Email:{' '}
               <strong>bookings@oasisamusementhub.com</strong>
             </p>
           </section>

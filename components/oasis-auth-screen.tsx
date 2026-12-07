@@ -437,7 +437,7 @@ export function OasisAuthScreen({
                   type="button"
                   onClick={() =>
                     setInfoNotice(
-                      'Password reset? Contact support on WhatsApp (+2348035382620) or retrieve your QR passes via Ticket Lookup.',
+                      'Password reset? Contact support on WhatsApp (08034551546) or retrieve your QR passes via Ticket Lookup.',
                     )
                   }
                   className="text-xs text-white/60 hover:text-purple-300 focus:text-purple-300 focus:outline-none transition-colors"

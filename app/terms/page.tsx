@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
             <h2 className="text-lg font-bold text-white">6. Contact</h2>
             <p className="text-slate-400">
               Questions regarding these terms? Reach us at{' '}
-              <strong>+2348035382620</strong> or{' '}
+              <strong>08034551546</strong> or{' '}
               <strong>bookings@oasisamusementhub.com</strong>.
             </p>
           </section>

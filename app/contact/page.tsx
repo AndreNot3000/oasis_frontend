@@ -85,7 +85,7 @@ export default function ContactPage() {
                 <Phone className="w-5 h-5 text-oasis-cyan flex-shrink-0 mt-0.5" />
                 <div>
                   <div className="font-bold text-white">Guest Support Line</div>
-                  <div className="text-slate-400 mt-0.5">+2348035382620</div>
+                  <div className="text-slate-400 mt-0.5">08034551546</div>
                 </div>
               </div>
 

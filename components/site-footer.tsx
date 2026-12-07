@@ -108,7 +108,7 @@ export function SiteFooter() {
             </li>
             <li className="flex items-center gap-2">
               <Phone className="w-4 h-4 text-oasis-cyan flex-shrink-0" />
-              <span>+2348035382620</span>
+              <span>08034551546</span>
             </li>
             <li className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-oasis-yellow flex-shrink-0" />

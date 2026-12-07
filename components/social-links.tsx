@@ -54,7 +54,7 @@ export const OASIS_SOCIALS = [
   },
   {
     name: 'WhatsApp',
-    href: 'https://wa.me/2348035382620?text=Hello%20Oasis%20Amusement%20Park!%20I%20would%20like%20to%20make%20an%20enquiry.',
+    href: 'https://wa.me/2348034551546?text=Hello%20Oasis%20Amusement%20Park!%20I%20would%20like%20to%20make%20an%20enquiry.',
     hoverClass:
       'hover:border-emerald-400 hover:text-emerald-300 hover:shadow-[0_0_16px_rgba(52,211,153,0.35)]',
     icon: (

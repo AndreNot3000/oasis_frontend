@@ -626,7 +626,7 @@ export default function HomePage() {
                       Oasis Amusement Park — Ile-Ife
                     </div>
                     <div className="text-xs text-slate-400">
-                      Plot 8, Lagere, Ile-Ife, Osun State • +2348035382620
+                      Plot 8, Lagere, Ile-Ife, Osun State • 08034551546
                     </div>
                   </div>
                 </div>
