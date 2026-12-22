@@ -12,7 +12,6 @@ import {
   ArrowUpRight,
   Loader2,
 } from 'lucide-react';
-import { formatCurrency } from '@/lib/utils';
 
 export interface CrumpleCardItem {
   id: string;
@@ -274,20 +273,14 @@ function renderCardTextureCanvas(
   ctx.lineTo(w - 42, h - 82);
   ctx.stroke();
 
-  const sessionText =
-    item.accessModel === 'PAY_PER_PLAY'
-      ? 'Pay-Per-Play Credits'
-      : `${item.sessionDurationMin || 15} Min Session`;
+  const sessionText = 'Oasis VIP Access Card';
   ctx.fillStyle = '#94a3b8';
   ctx.font = '700 23px system-ui, -apple-system, sans-serif';
   ctx.fillText(sessionText, 42, h - 36);
 
-  const lowestRule = item.pricingRules?.[0];
-  const priceText = lowestRule
-    ? `From ${formatCurrency(lowestRule.amountMinor, lowestRule.currency)}`
-    : 'View Rates →';
+  const priceText = 'Included in Packages →';
   ctx.fillStyle = '#facc15';
-  ctx.font = '900 28px system-ui, -apple-system, sans-serif';
+  ctx.font = '900 26px system-ui, -apple-system, sans-serif';
   const priceW = ctx.measureText(priceText).width;
   ctx.fillText(priceText, w - priceW - 42, h - 34);
 
@@ -943,7 +936,6 @@ export function CrumpleCardCarousel({
   }, [items]);
 
   const activeItem = items[activeIndex] || items[0];
-  const activeLowestRule = activeItem?.pricingRules?.[0];
 
   const handleNavigate = (
     e: React.MouseEvent,
@@ -1019,9 +1011,7 @@ export function CrumpleCardCarousel({
                   {activeItem.category?.name || `Category ${activeIndex + 1}`}
                 </span>
                 <span className="text-xs font-bold text-oasis-yellow">
-                  {activeLowestRule
-                    ? `From ${formatCurrency(activeLowestRule.amountMinor, activeLowestRule.currency)}`
-                    : 'View Rates'}
+                  Play with Token Package
                 </span>
               </div>
               <h3 className="text-xl sm:text-2xl font-black text-white">
@@ -1074,15 +1064,9 @@ export function CrumpleCardCarousel({
                   )}
                 </Link>
                 <Link
-                  href={`/book?attraction=${activeItem.slug}`}
+                  href="/packages"
                   prefetch={true}
-                  onClick={(e) =>
-                    handleNavigate(
-                      e,
-                      'book',
-                      `/book?attraction=${activeItem.slug}`,
-                    )
-                  }
+                  onClick={(e) => handleNavigate(e, 'book', '/packages')}
                   className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-bold bg-gradient-to-r from-oasis-purple to-oasis-coral text-white shadow-lg hover:opacity-95 transition-opacity cursor-pointer"
                 >
                   {navigatingTo === 'book' ? (
@@ -1091,7 +1075,7 @@ export function CrumpleCardCarousel({
                     </>
                   ) : (
                     <>
-                      <Ticket className="w-3.5 h-3.5" /> Book Now
+                      <Ticket className="w-3.5 h-3.5" /> Get Tokens
                     </>
                   )}
                 </Link>

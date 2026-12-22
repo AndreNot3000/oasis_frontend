@@ -17,8 +17,10 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
     () => new Date().toISOString().split('T')[0],
   );
   const [pricingRules, setPricingRules] = useState<any[]>([]);
+  const [packages, setPackages] = useState<any[]>([]);
   const [attractions, setAttractions] = useState<any[]>([]);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
+  const [packageQuantities, setPackageQuantities] = useState<Record<string, number>>({});
   const [selectedSlots, setSelectedSlots] = useState<Record<string, string>>({});
   const [slotsByAttraction, setSlotsByAttraction] = useState<Record<string, any[]>>({});
 
@@ -37,10 +39,12 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
   useEffect(() => {
     Promise.all([
       apiClient<any[]>('/pricing-rules'),
+      apiClient<any[]>('/packages'),
       apiClient<any[]>('/attractions'),
     ])
-      .then(([rules, attrs]) => {
+      .then(([rules, pkgs, attrs]) => {
         setPricingRules(rules || []);
+        setPackages(pkgs || []);
         setAttractions(attrs || []);
       })
       .catch(() => {});
@@ -76,17 +80,34 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
     }
   };
 
+  const changePackageQty = (pkg: any, delta: number) => {
+    const next = Math.max(0, (packageQuantities[pkg.id] || 0) + delta);
+    setPackageQuantities((prev) => {
+      const copy = { ...prev };
+      if (next === 0) delete copy[pkg.id];
+      else copy[pkg.id] = next;
+      return copy;
+    });
+  };
+
   const selectedRules = pricingRules.filter((r) => (quantities[r.id] || 0) > 0);
-  const totalMinor = selectedRules.reduce(
-    (sum, r) => sum + r.amountMinor * (quantities[r.id] || 0),
-    0,
-  );
+  const selectedPackages = packages.filter((p) => (packageQuantities[p.id] || 0) > 0);
+  const selectedCount = selectedRules.length + selectedPackages.length;
+  const totalMinor =
+    selectedRules.reduce(
+      (sum, r) => sum + r.amountMinor * (quantities[r.id] || 0),
+      0,
+    ) +
+    selectedPackages.reduce(
+      (sum, p) => sum + p.priceMinor * (packageQuantities[p.id] || 0),
+      0,
+    );
 
   const handleProcessWalkIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (selectedRules.length === 0) {
-      setError('Select at least one admission or attraction pass.');
+    if (selectedCount === 0) {
+      setError('Select at least one VIP Access Card, Token Package, or Top-Up.');
       return;
     }
     if (!receiptNote.trim()) {
@@ -96,19 +117,25 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
 
     try {
       setSubmitting(true);
-      const items = selectedRules.map((r) => {
-        const attr = attractions.find((a) => a.id === r.attractionId);
-        const needsSlot =
-          attr &&
-          (attr.accessModel === 'TIMED_SESSION' ||
-            (attr.accessModel === 'TIMED_AND_PAY_PER_PLAY' && !r.playsPerUnit));
-        return {
-          pricingRuleId: r.id,
-          attractionId: r.attractionId || undefined,
-          capacitySlotId: needsSlot ? selectedSlots[r.attractionId] : undefined,
-          quantity: quantities[r.id],
-        };
-      });
+      const items = [
+        ...selectedRules.map((r) => {
+          const attr = attractions.find((a) => a.id === r.attractionId);
+          const needsSlot =
+            attr &&
+            (attr.accessModel === 'TIMED_SESSION' ||
+              (attr.accessModel === 'TIMED_AND_PAY_PER_PLAY' && !r.playsPerUnit));
+          return {
+            pricingRuleId: r.id,
+            attractionId: r.attractionId || undefined,
+            capacitySlotId: needsSlot ? selectedSlots[r.attractionId] : undefined,
+            quantity: quantities[r.id],
+          };
+        }),
+        ...selectedPackages.map((p) => ({
+          packageId: p.id,
+          quantity: packageQuantities[p.id],
+        })),
+      ];
 
       const res = await apiClient<any>('/admin/walk-ins', {
         method: 'POST',
@@ -132,6 +159,7 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
       );
       setIssuedTickets(tktRes?.tickets || []);
       setQuantities({});
+      setPackageQuantities({});
       if (onBookingCreated) onBookingCreated();
     } catch (err: any) {
       setError(err.message || 'Walk-in transaction failed');
@@ -181,7 +209,7 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
                   <div>
                     <div className="text-xs font-bold text-oasis-cyan">
                       {rule.isAdmission
-                        ? 'General Admission'
+                        ? 'VIP Access Card'
                         : rule.attraction?.name || 'Activity'}
                     </div>
                     <div className="text-sm font-bold text-white">{rule.name}</div>
@@ -240,6 +268,50 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
                     </select>
                   </div>
                 )}
+              </div>
+            );
+          })}
+
+          {packages.map((pkg) => {
+            const qty = packageQuantities[pkg.id] || 0;
+            const tokens = pkg.items?.reduce(
+              (s: number, it: any) => s + (it.quantity || 0),
+              0,
+            );
+            return (
+              <div
+                key={pkg.id}
+                className="p-3.5 rounded-xl bg-oasis-navy border border-slate-800 flex items-center justify-between gap-3"
+              >
+                <div>
+                  <div className="text-xs font-bold text-oasis-yellow">
+                    Arcade Token Package
+                  </div>
+                  <div className="text-sm font-bold text-white">{pkg.name}</div>
+                  <div className="text-xs font-bold text-oasis-yellow">
+                    {formatCurrency(pkg.priceMinor, pkg.currency)}
+                    {tokens ? ` (${tokens} Tokens)` : ''}
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => changePackageQty(pkg, -1)}
+                    className="w-8 h-8 rounded-lg bg-oasis-card border border-slate-700 flex items-center justify-center text-white"
+                  >
+                    <Minus className="w-3.5 h-3.5" />
+                  </button>
+                  <span className="w-6 text-center font-black text-sm text-white">
+                    {qty}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => changePackageQty(pkg, 1)}
+                    className="w-8 h-8 rounded-lg bg-oasis-purple text-white flex items-center justify-center"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             );
           })}
@@ -334,7 +406,7 @@ export function WalkInPosTab({ onBookingCreated }: { onBookingCreated?: () => vo
 
           <div className="p-3.5 rounded-xl bg-oasis-navy border border-slate-800 flex items-center justify-between">
             <span className="text-xs font-bold text-slate-400">
-              Total Collected ({selectedRules.length} item types)
+              Total Collected ({selectedCount} item types)
             </span>
             <span className="text-xl font-black text-oasis-yellow">
               {formatCurrency(totalMinor, 'NGN')}

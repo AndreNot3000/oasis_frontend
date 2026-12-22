@@ -20,6 +20,8 @@ import {
   Zap,
   Instagram,
   Send,
+  Coins,
+  CreditCard,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -48,22 +50,31 @@ const dayNames = [
   'Saturday',
 ];
 
+const SHARING_LABELS: Record<string, { tokens: number; sharing: string }> = {
+  'arcade-50-tokens': { tokens: 50, sharing: '1–2 Persons Sharing' },
+  'arcade-100-tokens': { tokens: 100, sharing: '3–4 Persons Sharing' },
+  'arcade-150-tokens': { tokens: 150, sharing: '5–6 Persons Sharing' },
+  'arcade-200-tokens': { tokens: 200, sharing: '7–8 Persons Sharing' },
+  'arcade-250-tokens': { tokens: 250, sharing: '9–10 Persons Sharing' },
+  'arcade-300-tokens': { tokens: 300, sharing: '11–14 Persons Sharing' },
+};
+
 const faqs = [
   {
-    q: 'Do I need to book online in advance, or can I walk in?',
-    a: 'Both! You can reserve your exact time slots online in under two minutes or purchase tickets physically at our Victoria Island counter. Online and walk-in tickets share the same real-time capacity pool, so booking online guarantees your spot on busy weekends.',
+    q: 'Do I need a VIP Access Card, and how does it work?',
+    a: 'Yes! Every new customer buys a VIP Card / Access Card for ₦5,000. Your Token Package (50 to 300 Tokens) and future Top-Up Tokens (₦15,000 for 30 Tokens) are loaded directly onto your card.',
   },
   {
-    q: 'How does the 15-minute checkout hold work?',
-    a: 'As soon as you proceed to checkout, our booking engine locks your chosen time slots for 15 minutes so nobody else can take your spots while you complete payment.',
+    q: 'Do my arcade tokens expire after one visit?',
+    a: 'No! As long as your VIP Access Card still has tokens on it, you can bring it back and play anytime, any day during opening hours at Plot 8, Lagere, Ile-Ife.',
   },
   {
-    q: 'What is the difference between Timed Sessions and Pay-Per-Play?',
-    a: 'Timed Sessions (like Omni VR Arena, Bumper Cars, and Jungle Soft Play) reserve a specific time window. Pay-Per-Play attractions (like our 40+ machine Arcade Hall and Air Hockey) load digital play credits onto your pass that you tap and redeem at any game cabinet.',
+    q: 'Can I pay for individual arcade games one by one?',
+    a: 'Individual games are not sold separately. Instead, guests choose a Token Package (from ₦20,000 for 50 Tokens up to ₦150,000 for 300 Tokens), and each game/experience deducts tokens from your card.',
   },
   {
-    q: 'Can part of our group check in first if others are running late?',
-    a: 'Yes! Our turnstile QR passes support partial group check-in. If you book for 6 visitors and 4 arrive first, our marshals admit the 4 guests while keeping the remaining 2 admissions active on your pass.',
+    q: 'Can we share one token package with friends or family?',
+    a: 'Yes! Our packages are designed for sharing—from 1–2 persons (50 Tokens) all the way up to 11–14 persons (300 Tokens). You can buy online and redeem at our Plot 8, Lagere counter.',
   },
 ];
 
@@ -413,103 +424,136 @@ export default function HomePage() {
           </div>
 
           <div className="relative max-w-7xl mx-auto px-4 sm:px-6">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-12 gap-3">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
               <div>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-oasis-yellow">
-                  <Sparkles className="w-3.5 h-3.5" /> Value Bundles
+                  <Sparkles className="w-3.5 h-3.5" /> Oasis Games Arcade Price List
                 </span>
                 <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-white mt-1">
-                  All-In-One Park Packages
+                  Arcade Token Packages &amp; Access Card
                 </h2>
+                <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl">
+                  Every new customer buys a VIP Access Card (₦5,000). Loaded &amp; topped-up
+                  tokens stay active anytime, any day as long as tokens remain on your card.
+                </p>
               </div>
               <Link
                 href="/packages"
-                className="text-sm font-bold text-oasis-cyan hover:underline inline-flex items-center gap-1 self-start sm:self-auto"
+                className="text-sm font-bold text-oasis-cyan hover:underline inline-flex items-center gap-1 self-start sm:self-auto shrink-0"
               >
-                Compare all packages <ArrowRight className="w-4 h-4" />
+                Full price list &amp; Top-Up <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
-              {packages.map((pkg, idx) => {
-                const isAlt = idx % 2 === 1;
-                return (
-                  <motion.div
-                    key={pkg.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.15 }}
-                    transition={{ duration: 0.5, delay: idx * 0.12 }}
-                    whileHover={{ y: -6 }}
-                    className={`group relative rounded-3xl p-[1.5px] transition-shadow duration-500 ${
-                      isAlt
-                        ? 'bg-gradient-to-br from-amber-400/50 via-fuchsia-500/40 to-cyan-400/50 hover:shadow-[0_20px_50px_-12px_rgba(245,158,11,0.35),0_0_30px_rgba(236,72,153,0.25)]'
-                        : 'bg-gradient-to-br from-cyan-400/50 via-fuchsia-500/40 to-amber-400/50 hover:shadow-[0_20px_50px_-12px_rgba(6,182,212,0.35),0_0_30px_rgba(236,72,153,0.25)]'
-                    }`}
+            {/* VIP Access Card + Top-Up Highlights */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+              <div className="p-5 rounded-2xl bg-[#0b1026]/95 border border-oasis-yellow/35 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-oasis-yellow">
+                    <CreditCard className="w-3.5 h-3.5" /> Mandatory for New Customers
+                  </div>
+                  <div className="text-lg font-black text-white">
+                    VIP Card / Access Card
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    Reusable card holding your tokens with zero expiry while balance remains.
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-2xl font-black text-oasis-yellow">₦5,000</div>
+                  <div className="text-[11px] text-slate-400">each</div>
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#0b1026]/95 border border-oasis-cyan/35 flex items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase text-oasis-cyan">
+                    <Zap className="w-3.5 h-3.5" /> Returning Cardholders
+                  </div>
+                  <div className="text-lg font-black text-white">
+                    Top-Up Tokens (30 Tokens)
+                  </div>
+                  <p className="text-xs text-slate-300">
+                    Already have a VIP Access Card? Reload 30 Tokens anytime.
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-2xl font-black text-oasis-cyan">₦15,000</div>
+                  <Link
+                    href="/book?returning=1"
+                    className="inline-block text-[11px] font-bold text-white hover:text-oasis-cyan underline mt-0.5"
                   >
-                    <div className="relative h-full rounded-[22.5px] p-5 sm:p-7 bg-[#0b1026]/95 backdrop-blur-xl overflow-hidden flex flex-col sm:flex-row gap-5 sm:gap-6 items-stretch sm:items-center justify-between">
-                      {/* Diagonal light sweep on hover */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-[200%] transition-transform duration-1000 ease-out bg-gradient-to-r from-transparent via-white/[0.07] to-transparent -skew-x-12"
-                      />
+                    Top up now →
+                  </Link>
+                </div>
+              </div>
+            </div>
 
-                      {/* Corner radial glow */}
-                      <div
-                        aria-hidden="true"
-                        className={`pointer-events-none absolute -top-20 -right-20 w-44 sm:w-56 h-44 sm:h-56 rounded-full blur-3xl opacity-40 group-hover:opacity-80 transition-opacity duration-500 ${
-                          isAlt ? 'bg-amber-500/25' : 'bg-cyan-500/25'
-                        }`}
-                      />
-
-                      <div className="relative z-10 space-y-3 flex-1 min-w-0">
-                        <div className="inline-flex items-center gap-2 text-[11px] sm:text-xs font-bold text-oasis-yellow bg-oasis-yellow/10 px-3 py-1 rounded-full border border-oasis-yellow/30 shadow-[0_0_15px_rgba(250,204,21,0.15)]">
-                          <span className="w-1.5 h-1.5 rounded-full bg-oasis-yellow animate-pulse shrink-0" />
-                          <Gift className="w-3.5 h-3.5 shrink-0" />
-                          <span>Best Value Bundle</span>
-                        </div>
-                        <h3 className="text-xl sm:text-2xl font-black text-white group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:via-cyan-200 group-hover:to-amber-200 transition-all duration-300">
-                          {pkg.name}
-                        </h3>
-                        <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                          {pkg.description}
-                        </p>
-                        {pkg.items?.length > 0 && (
-                          <div className="flex flex-wrap gap-1.5 sm:gap-2 pt-1">
-                            {pkg.items.map((it: any) => (
-                              <span
-                                key={it.id}
-                                className="inline-flex items-center gap-1.5 text-[11px] font-semibold bg-white/[0.04] text-oasis-cyan px-2.5 py-1 rounded-lg border border-white/10 group-hover:border-oasis-cyan/35 transition-colors max-w-full"
-                              >
-                                <CheckCircle2 className="w-3 h-3 text-oasis-cyan shrink-0" />
-                                <span className="truncate">{it.quantity}x {it.attraction?.name}</span>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+              {packages
+                .filter((p) => p.slug !== 'topup-30-tokens')
+                .map((pkg, idx) => {
+                  const isAlt = idx % 2 === 1;
+                  const meta = SHARING_LABELS[pkg.slug];
+                  const tokensCount =
+                    meta?.tokens ||
+                    pkg.items?.reduce((s: number, it: any) => s + (it.quantity || 0), 0) ||
+                    0;
+                  return (
+                    <motion.div
+                      key={pkg.id}
+                      initial={{ opacity: 0, y: 24 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      viewport={{ once: true, amount: 0.15 }}
+                      transition={{ duration: 0.45, delay: idx * 0.08 }}
+                      whileHover={{ y: -6 }}
+                      className={`group relative rounded-3xl p-[1.5px] transition-shadow duration-500 ${
+                        isAlt
+                          ? 'bg-gradient-to-br from-amber-400/50 via-fuchsia-500/40 to-cyan-400/50 hover:shadow-[0_20px_50px_-12px_rgba(245,158,11,0.35),0_0_30px_rgba(236,72,153,0.25)]'
+                          : 'bg-gradient-to-br from-cyan-400/50 via-fuchsia-500/40 to-amber-400/50 hover:shadow-[0_20px_50px_-12px_rgba(6,182,212,0.35),0_0_30px_rgba(236,72,153,0.25)]'
+                      }`}
+                    >
+                      <div className="relative h-full rounded-[22.5px] p-5 sm:p-6 bg-[#0b1026]/95 backdrop-blur-xl overflow-hidden flex flex-col justify-between gap-5">
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-oasis-yellow bg-oasis-yellow/10 px-3 py-1 rounded-full border border-oasis-yellow/30">
+                              <Coins className="w-3.5 h-3.5 shrink-0" />
+                              <span>{tokensCount} Tokens</span>
+                            </span>
+                            {meta?.sharing && (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-oasis-cyan bg-oasis-cyan/10 px-2.5 py-1 rounded-full border border-oasis-cyan/25">
+                                <Users className="w-3 h-3" /> {meta.sharing}
                               </span>
-                            ))}
+                            )}
                           </div>
-                        )}
-                      </div>
 
-                      <div className="relative z-10 sm:text-right flex flex-row flex-wrap sm:flex-col items-center sm:items-end justify-between w-full sm:w-auto sm:shrink-0 gap-3 border-t sm:border-t-0 sm:border-l border-white/10 pt-4 sm:pt-0 sm:pl-6">
-                        <div>
-                          <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
-                            Bundle Price
-                          </div>
-                          <div className="text-xl sm:text-2xl lg:text-3xl font-black bg-gradient-to-r from-white via-white to-amber-200 bg-clip-text text-transparent">
-                            {formatCurrency(pkg.priceMinor, pkg.currency)}
-                          </div>
+                          <h3 className="text-xl font-black text-white">{pkg.name}</h3>
+                          <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+                            {pkg.description}
+                          </p>
                         </div>
-                        <Link
-                          href={`/book?package=${pkg.id}`}
-                          className="group/btn inline-flex items-center justify-center gap-1.5 px-4 sm:px-5 py-2.5 sm:py-3 rounded-xl font-bold text-xs bg-gradient-to-r from-oasis-coral to-oasis-orange text-oasis-navy shadow-[0_8px_24px_-6px_rgba(251,146,60,0.6)] hover:shadow-[0_12px_28px_-4px_rgba(251,146,60,0.85)] hover:scale-[1.03] active:scale-[0.98] transition-all whitespace-nowrap"
-                        >
-                          <span>Select Package</span>
-                          <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-1" />
-                        </Link>
+
+                        <div className="flex items-center justify-between gap-3 pt-4 border-t border-white/10">
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wider font-semibold text-slate-400">
+                              Package Price
+                            </div>
+                            <div className="text-2xl font-black bg-gradient-to-r from-white via-white to-amber-200 bg-clip-text text-transparent">
+                              {formatCurrency(pkg.priceMinor, pkg.currency)}
+                            </div>
+                          </div>
+                          <Link
+                            href={`/book?package=${pkg.id}`}
+                            className="group/btn inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl font-bold text-xs bg-gradient-to-r from-oasis-coral to-oasis-orange text-oasis-navy shadow-[0_8px_24px_-6px_rgba(251,146,60,0.6)] hover:scale-[1.03] active:scale-[0.98] transition-all whitespace-nowrap"
+                          >
+                            <span>Select</span>
+                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/btn:translate-x-1" />
+                          </Link>
+                        </div>
                       </div>
-                    </div>
-                  </motion.div>
-                );
-              })}
+                    </motion.div>
+                  );
+                })}
             </div>
           </div>
         </section>

@@ -16,7 +16,6 @@ import {
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { apiClient } from '@/lib/api-client';
-import { formatCurrency } from '@/lib/utils';
 
 export default function AttractionDetailPage() {
   const params = useParams();
@@ -172,29 +171,17 @@ export default function AttractionDetailPage() {
                   </div>
                 </div>
 
-                {/* Pricing Tiers */}
-                <div className="space-y-2.5">
-                  <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                    Configurable Rate Tiers
+                {/* Token Access Policy */}
+                <div className="p-4 rounded-xl bg-oasis-navy border border-oasis-yellow/30 space-y-1.5">
+                  <div className="text-xs font-bold uppercase tracking-wider text-oasis-yellow">
+                    Included via Token Packages
                   </div>
-                  {attraction.pricingRules?.map((rule: any) => (
-                    <div
-                      key={rule.id}
-                      className="p-3.5 rounded-xl bg-oasis-navy border border-slate-800 flex items-center justify-between"
-                    >
-                      <div>
-                        <div className="text-sm font-bold text-white">{rule.name}</div>
-                        {rule.playsPerUnit && (
-                          <div className="text-[11px] text-oasis-cyan font-semibold">
-                            Grants {rule.playsPerUnit} Play Credit(s)
-                          </div>
-                        )}
-                      </div>
-                      <div className="text-lg font-black text-oasis-yellow">
-                        {formatCurrency(rule.amountMinor, rule.currency)}
-                      </div>
-                    </div>
-                  ))}
+                  <p className="text-xs text-slate-300 leading-relaxed">
+                    Individual games are not sold separately. Load a{' '}
+                    <strong className="text-white">Token Package</strong> onto your{' '}
+                    <strong className="text-white">VIP Access Card (₦5,000)</strong> and
+                    use your tokens anytime, any day as long as balance remains.
+                  </p>
                 </div>
 
                 {/* Safety & Access Rules */}
@@ -219,11 +206,11 @@ export default function AttractionDetailPage() {
                 </div>
 
                 <Link
-                  href={`/book?attraction=${attraction.slug}&date=${selectedDate}`}
+                  href="/packages"
                   className="w-full inline-flex items-center justify-center gap-2 py-4 rounded-2xl font-black text-sm bg-gradient-to-r from-oasis-coral via-oasis-orange to-oasis-yellow text-oasis-navy shadow-lg hover:scale-[1.01] transition-all"
                 >
                   <Ticket className="w-4 h-4" />
-                  Book {attraction.name} Now
+                  Get Token Package to Play
                 </Link>
               </div>
             </div>

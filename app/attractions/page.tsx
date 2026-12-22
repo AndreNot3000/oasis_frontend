@@ -14,7 +14,6 @@ import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { AttractionGridSkeleton } from '@/components/oasis-skeleton';
 import { apiClient } from '@/lib/api-client';
-import { formatCurrency } from '@/lib/utils';
 
 export default function AttractionsCatalogPage() {
   const [attractions, setAttractions] = useState<any[]>([]);
@@ -169,7 +168,6 @@ export default function AttractionsCatalogPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredAttractions.map((item) => {
-              const lowestRule = item.pricingRules?.[0];
               return (
                 <div
                   key={item.id}
@@ -216,15 +214,13 @@ export default function AttractionsCatalogPage() {
 
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <div className="text-[11px] text-slate-400">Starting Rate</div>
-                        <div className="text-lg font-black text-white">
-                          {lowestRule
-                            ? formatCurrency(lowestRule.amountMinor, lowestRule.currency)
-                            : 'Configurable'}
+                        <div className="text-[11px] text-slate-400">How to Play</div>
+                        <div className="text-sm font-black text-oasis-yellow">
+                          Arcade Token Package + VIP Card
                         </div>
                       </div>
                       <div className="text-right text-[11px] text-slate-400">
-                        {item._count?.resources || 1} Bookable Unit(s)
+                        Included with Tokens
                       </div>
                     </div>
 
@@ -233,14 +229,14 @@ export default function AttractionsCatalogPage() {
                         href={`/attractions/${item.slug}`}
                         className="flex-1 text-center py-2.5 rounded-xl text-xs font-bold bg-oasis-navy hover:bg-oasis-navyLight text-white border border-slate-700 transition-colors"
                       >
-                        View Details &amp; Slots
+                        Explore Experience
                       </Link>
                       <Link
-                        href={`/book?attraction=${item.slug}`}
+                        href="/packages"
                         className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-black bg-gradient-to-r from-oasis-coral to-oasis-orange text-oasis-navy hover:opacity-95 transition-opacity"
                       >
                         <Ticket className="w-3.5 h-3.5" />
-                        Book Now
+                        Get Tokens
                       </Link>
                     </div>
                   </div>

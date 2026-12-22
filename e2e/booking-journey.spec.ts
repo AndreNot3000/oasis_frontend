@@ -12,7 +12,7 @@ test.describe('Oasis Amusement Park E2E Journeys', () => {
   }) => {
     await page.goto(WEB_URL);
     await expect(page.locator('h1')).toContainText('Thrills');
-    await expect(page.getByText('All-In-One Park Packages')).toBeVisible();
+    await expect(page.getByText('Arcade Token Packages')).toBeVisible();
     await expect(page.getByText('Frequently Asked Questions')).toBeVisible();
   });
 
@@ -24,12 +24,12 @@ test.describe('Oasis Amusement Park E2E Journeys', () => {
     await expect(page.getByText('Omni VR Battle Arena')).toBeVisible();
   });
 
-  test('3. Guided Booking Wizard loads General Admission and attraction passes', async ({
+  test('3. Guided Booking Wizard loads VIP Access Card and Token Packages', async ({
     page,
   }) => {
     await page.goto(`${WEB_URL}/book`);
     await expect(page.locator('h1')).toContainText('Book Your Oasis Experience');
-    await expect(page.getByText('General Park Admission Passes')).toBeVisible();
+    await expect(page.getByText('Choose Your Arcade Token Package')).toBeVisible();
   });
 
   test('4. Admin Operations Console renders role-protected sign-in gate', async ({
