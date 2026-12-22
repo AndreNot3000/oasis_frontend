@@ -69,12 +69,12 @@ export default function AttractionsCatalogPage() {
             <Sparkles className="w-3.5 h-3.5" /> Signature Zones
           </div>
           <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Attractions &amp; Game Arenas
+            Attractions &amp; Arcade Games
           </h1>
           <p className="text-slate-300 text-sm sm:text-base mt-2 max-w-2xl">
-            Browse every experience at Oasis Amusement Park. Filter by category
-            or access model, inspect age and session rules, and reserve your
-            timed session or play-credit pass online.
+            Explore all 12 real machines and simulators inside Oasis Games Arcade,
+            Ile-Ife. Load a Token Package onto your VIP Access Card to play anytime, any
+            day.
           </p>
         </div>
 
@@ -87,7 +87,7 @@ export default function AttractionsCatalogPage() {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search VR, bumper cars, trampolines, F1 simulators, arcade..."
+                placeholder="Search 9D VR, 360 VR, Tekken 6, Twins Moto, Basketball, Air Hockey..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-oasis-navy border border-slate-700 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-oasis-cyan"
               />
             </div>

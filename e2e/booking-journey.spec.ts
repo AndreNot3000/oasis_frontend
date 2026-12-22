@@ -21,7 +21,7 @@ test.describe('Oasis Amusement Park E2E Journeys', () => {
   }) => {
     await page.goto(`${WEB_URL}/attractions`);
     await expect(page.locator('h1')).toContainText('Attractions');
-    await expect(page.getByText('Omni VR Battle Arena')).toBeVisible();
+    await expect(page.getByText('9D VR')).toBeVisible();
   });
 
   test('3. Guided Booking Wizard loads VIP Access Card and Token Packages', async ({

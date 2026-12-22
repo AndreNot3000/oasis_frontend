@@ -374,14 +374,14 @@ export default function HomePage() {
                     Signature Experiences
                   </span>
                   <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-                    Explore Attractions &amp; Experiences
+                    Inside Oasis Games Arcade
                   </h2>
                 </div>
                 <Link
                   href="/attractions"
                   className="mt-4 sm:mt-0 text-sm font-bold text-oasis-cyan hover:underline inline-flex items-center gap-1"
                 >
-                  Filter &amp; search all attractions <ArrowRight className="w-4 h-4" />
+                  Explore all 12 arcade games <ArrowRight className="w-4 h-4" />
                 </Link>
               </div>
             </ScrollReveal>

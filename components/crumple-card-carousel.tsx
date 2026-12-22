@@ -71,6 +71,7 @@ export interface CrumpleCardCarouselProps {
 function renderCardTextureCanvas(
   item: CrumpleCardItem,
   index: number,
+  totalCount: number,
   loadedImg?: HTMLImageElement | null,
 ): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
@@ -197,7 +198,7 @@ function renderCardTextureCanvas(
     } else {
       drawW = boxW;
       drawH = boxW / imgAspect;
-      offsetY = (boxH - drawH) * 0.5;
+      offsetY = (boxH - drawH) * 0.35;
     }
     ctx.drawImage(loadedImg, offsetX, offsetY, drawW, drawH);
     ctx.restore();
@@ -227,7 +228,7 @@ function renderCardTextureCanvas(
   ctx.fillText(catLabel, 62, 68);
 
   // 7. Top-Right Featured / Index Badge
-  const numBadge = `0${index + 1} / 08`;
+  const numBadge = `${String(index + 1).padStart(2, '0')} / ${String(Math.max(totalCount, 1)).padStart(2, '0')}`;
   ctx.font = '900 22px monospace';
   const numW = ctx.measureText(numBadge).width + 40;
   ctx.fillStyle = item.isFeatured ? '#facc15' : 'rgba(15, 23, 42, 0.85)';
@@ -602,7 +603,7 @@ export function CrumpleCardCarousel({
 
     items.forEach((item, idx) => {
       // Initial procedural canvas texture
-      const initialCanvas = renderCardTextureCanvas(item, idx, null);
+      const initialCanvas = renderCardTextureCanvas(item, idx, items.length, null);
       const tex = track(new THREE.CanvasTexture(initialCanvas));
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.minFilter = THREE.LinearMipmapLinearFilter;
@@ -657,7 +658,7 @@ export function CrumpleCardCarousel({
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
-          const updatedCanvas = renderCardTextureCanvas(item, idx, img);
+          const updatedCanvas = renderCardTextureCanvas(item, idx, items.length, img);
           tex.image = updatedCanvas;
           tex.needsUpdate = true;
         };
