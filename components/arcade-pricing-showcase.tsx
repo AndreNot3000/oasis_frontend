@@ -1,11 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
 import {
   ArrowRight,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Coins,
   CreditCard,
   Crown,
@@ -142,9 +144,40 @@ export function ArcadePricingShowcase({
   compactHeader?: boolean;
 }) {
   const [visitorMode, setVisitorMode] = useState<'new' | 'returning'>('new');
+  const [activeSlide, setActiveSlide] = useState(0);
+  const carouselRef = useRef<HTMLDivElement | null>(null);
 
   const topupPackage = packages.find((p) => p.slug === 'topup-30-tokens');
   const mainPackages = packages.filter((p) => p.slug !== 'topup-30-tokens');
+
+  const handleCarouselScroll = () => {
+    const track = carouselRef.current;
+    if (!track || mainPackages.length === 0) return;
+    const viewportCenter = track.scrollLeft + track.clientWidth / 2;
+    let closestIdx = 0;
+    let minDist = Infinity;
+    Array.from(track.children).forEach((child, idx) => {
+      const el = child as HTMLElement;
+      const center = el.offsetLeft + el.offsetWidth / 2;
+      const dist = Math.abs(center - viewportCenter);
+      if (dist < minDist) {
+        minDist = dist;
+        closestIdx = idx;
+      }
+    });
+    setActiveSlide(closestIdx);
+  };
+
+  const scrollToSlide = (targetIdx: number) => {
+    const track = carouselRef.current;
+    if (!track || mainPackages.length === 0) return;
+    const clamped = Math.max(0, Math.min(mainPackages.length - 1, targetIdx));
+    const el = track.children[clamped] as HTMLElement | undefined;
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      setActiveSlide(clamped);
+    }
+  };
 
   return (
     <div className="space-y-8 sm:space-y-10">
@@ -347,31 +380,36 @@ export function ArcadePricingShowcase({
         </motion.div>
       </div>
 
-      {/* 6 Tiered Arcade Token Packages Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
-        {mainPackages.map((pkg, idx) => {
-          const meta = TIER_META[pkg.slug];
-          const tokensCount =
-            meta?.tokens ||
-            pkg.items?.reduce((s, it) => s + (it.quantity || 0), 0) ||
-            0;
-          const accent = ACCENT_STYLES[meta?.accent || (idx % 2 === 0 ? 'cyan' : 'amber')];
-          const perTokenNaira =
-            tokensCount > 0 ? Math.round(pkg.priceMinor / 100 / tokensCount) : null;
-          const checkoutTotalMinor =
-            visitorMode === 'new' ? pkg.priceMinor + VIP_CARD_FEE_MINOR : pkg.priceMinor;
-          const isFeatured = meta?.badge === 'Most Popular' || meta?.badge === 'Best Value';
+      {/* 6 Tiered Arcade Token Packages — Horizontal Swipe Carousel (< lg) & 3-Column Grid (lg+) */}
+      <div className="space-y-4">
+        <div
+          ref={carouselRef}
+          onScroll={handleCarouselScroll}
+          className="flex lg:grid lg:grid-cols-3 gap-4 lg:gap-6 overflow-x-auto lg:overflow-visible snap-x snap-mandatory -mx-4 px-4 sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0 pb-2 lg:pb-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {mainPackages.map((pkg, idx) => {
+            const meta = TIER_META[pkg.slug];
+            const tokensCount =
+              meta?.tokens ||
+              pkg.items?.reduce((s, it) => s + (it.quantity || 0), 0) ||
+              0;
+            const accent = ACCENT_STYLES[meta?.accent || (idx % 2 === 0 ? 'cyan' : 'amber')];
+            const perTokenNaira =
+              tokensCount > 0 ? Math.round(pkg.priceMinor / 100 / tokensCount) : null;
+            const checkoutTotalMinor =
+              visitorMode === 'new' ? pkg.priceMinor + VIP_CARD_FEE_MINOR : pkg.priceMinor;
+            const isFeatured = meta?.badge === 'Most Popular' || meta?.badge === 'Best Value';
 
-          return (
-            <motion.div
-              key={pkg.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.12 }}
-              transition={{ duration: 0.45, delay: idx * 0.06 }}
-              whileHover={{ y: -7 }}
-              className={`group relative rounded-3xl p-[1.5px] bg-gradient-to-br ${accent.border} ${accent.glow} transition-all duration-300`}
-            >
+            return (
+              <motion.div
+                key={pkg.id}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.12 }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                whileHover={{ y: -7 }}
+                className={`group relative rounded-3xl p-[1.5px] bg-gradient-to-br ${accent.border} ${accent.glow} transition-all duration-300 shrink-0 w-[84%] sm:w-[62%] md:w-[46%] lg:w-auto snap-center`}
+              >
               <div className="relative h-full rounded-[22.5px] p-6 bg-[#0a0f26]/95 backdrop-blur-xl overflow-hidden flex flex-col justify-between gap-6">
                 {/* Light sheen sweep on hover */}
                 <div
@@ -474,6 +512,53 @@ export function ArcadePricingShowcase({
             </motion.div>
           );
         })}
+        </div>
+
+        {/* Mobile / Smaller Screen Carousel Navigation Dots & Arrows */}
+        {mainPackages.length > 1 && (
+          <div className="flex lg:hidden items-center justify-between gap-3 pt-1">
+            <span className="text-[11px] font-semibold text-slate-400">
+              Swipe packages ({activeSlide + 1} / {mainPackages.length})
+            </span>
+
+            <div className="flex items-center gap-1.5">
+              {mainPackages.map((p, idx) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => scrollToSlide(idx)}
+                  aria-label={`View package ${idx + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    idx === activeSlide
+                      ? 'w-6 bg-oasis-cyan'
+                      : 'w-2 bg-white/25 hover:bg-white/50'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeSlide - 1)}
+                disabled={activeSlide === 0}
+                aria-label="Previous package"
+                className="p-2 rounded-full bg-white/10 border border-white/15 text-white disabled:opacity-35 hover:bg-white/20 transition-colors"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSlide(activeSlide + 1)}
+                disabled={activeSlide === mainPackages.length - 1}
+                aria-label="Next package"
+                className="p-2 rounded-full bg-white/10 border border-white/15 text-white disabled:opacity-35 hover:bg-white/20 transition-colors"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
