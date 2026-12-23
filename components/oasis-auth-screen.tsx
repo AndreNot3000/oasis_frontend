@@ -37,6 +37,7 @@ export interface OasisAuthScreenProps {
   backgroundVideoUrl?: string;
   onLogin: (payload: OasisAuthLoginPayload) => Promise<void>;
   onRegister: (payload: OasisAuthRegisterPayload) => Promise<void>;
+  onForgotPassword?: (email: string) => Promise<string | void>;
   onGoogleCredential?: (credential: string) => Promise<void>;
   googleClientId?: string;
 }
@@ -47,10 +48,11 @@ export function OasisAuthScreen({
   backgroundVideoUrl = 'https://videos.pexels.com/video-files/35300435/14956208_1920_1080_30fps.mp4',
   onLogin,
   onRegister,
+  onForgotPassword,
   onGoogleCredential,
   googleClientId = '',
 }: OasisAuthScreenProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login');
+  const [mode, setMode] = useState<'login' | 'register' | 'forgot'>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [firstName, setFirstName] = useState('');
@@ -134,7 +136,7 @@ export function OasisAuthScreen({
           password,
           rememberMe,
         });
-      } else {
+      } else if (mode === 'register') {
         await onRegister({
           email: email.trim(),
           password,
@@ -142,6 +144,14 @@ export function OasisAuthScreen({
           lastName: lastName.trim(),
           phoneNumber: phoneNumber.trim() || undefined,
         });
+      } else {
+        const msg = onForgotPassword
+          ? await onForgotPassword(email.trim())
+          : undefined;
+        setInfoNotice(
+          msg ||
+            'If an account matches that email, we sent a password reset link. Check your inbox (and spam folder).',
+        );
       }
       setSubmitState('success');
       setTimeout(() => {
@@ -149,7 +159,12 @@ export function OasisAuthScreen({
       }, 1400);
     } catch (err: any) {
       setSubmitState('idle');
-      setError(err?.message || 'Authentication failed. Please try again.');
+      setError(
+        err?.message ||
+          (mode === 'forgot'
+            ? 'Could not process reset request. Please try again.'
+            : 'Authentication failed. Please try again.'),
+      );
     }
   };
 
@@ -376,35 +391,37 @@ export function OasisAuthScreen({
             )}
 
             {/* Password Field with Visibility Toggle */}
-            <div className="relative group">
-              <label htmlFor="oasis-auth-password" className="sr-only">
-                Password
-              </label>
-              <Lock className="w-4 h-4 text-white/40 group-focus-within:text-purple-300 transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                id="oasis-auth-password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={8}
-                autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Password"
-                className="w-full h-12 pl-10 pr-11 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:bg-white/[0.08] focus:border-purple-400/70 focus:ring-2 focus:ring-purple-500/30 transition-all"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-white/40 hover:text-white focus:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 transition-colors"
-              >
-                {showPassword ? (
-                  <EyeOff className="w-4 h-4" />
-                ) : (
-                  <Eye className="w-4 h-4" />
-                )}
-              </button>
-            </div>
+            {mode !== 'forgot' && (
+              <div className="relative group">
+                <label htmlFor="oasis-auth-password" className="sr-only">
+                  Password
+                </label>
+                <Lock className="w-4 h-4 text-white/40 group-focus-within:text-purple-300 transition-colors absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  id="oasis-auth-password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={8}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Password"
+                  className="w-full h-12 pl-10 pr-11 rounded-xl bg-white/[0.05] border border-white/10 text-sm text-white placeholder:text-white/40 focus:outline-none focus:bg-white/[0.08] focus:border-purple-400/70 focus:ring-2 focus:ring-purple-500/30 transition-all"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-white/40 hover:text-white focus:text-purple-300 focus:outline-none focus:ring-2 focus:ring-purple-500/40 transition-colors"
+                >
+                  {showPassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            )}
 
             {/* Remember Me Toggle + Forgot Password Link */}
             {mode === 'login' && (
@@ -435,11 +452,11 @@ export function OasisAuthScreen({
 
                 <button
                   type="button"
-                  onClick={() =>
-                    setInfoNotice(
-                      'Password reset? Contact support on WhatsApp (08034551546) or retrieve your QR passes via Ticket Lookup.',
-                    )
-                  }
+                  onClick={() => {
+                    setMode('forgot');
+                    setError(null);
+                    setInfoNotice(null);
+                  }}
                   className="text-xs text-white/60 hover:text-purple-300 focus:text-purple-300 focus:outline-none transition-colors"
                 >
                   Forgot password?
@@ -447,7 +464,7 @@ export function OasisAuthScreen({
               </div>
             )}
 
-            {/* Primary Login / Register Submit Button (Idle / Loading / Success) */}
+            {/* Primary Login / Register / Forgot Submit Button (Idle / Loading / Success) */}
             <button
               type="submit"
               disabled={submitState === 'loading'}
@@ -460,16 +477,26 @@ export function OasisAuthScreen({
               {submitState === 'loading' ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>{mode === 'login' ? 'Entering...' : 'Creating...'}</span>
+                  <span>
+                    {mode === 'login'
+                      ? 'Entering...'
+                      : mode === 'register'
+                        ? 'Creating...'
+                        : 'Sending Link...'}
+                  </span>
                 </>
               ) : submitState === 'success' ? (
                 <>
                   <Check className="w-4 h-4" />
-                  <span>Access granted.</span>
+                  <span>{mode === 'forgot' ? 'Check your inbox.' : 'Access granted.'}</span>
                 </>
               ) : (
                 <span>
-                  {mode === 'login' ? 'Enter Oasis' : 'Create Oasis Account'}
+                  {mode === 'login'
+                    ? 'Enter Oasis'
+                    : mode === 'register'
+                      ? 'Create Oasis Account'
+                      : 'Send Reset Link'}
                 </span>
               )}
             </button>
@@ -571,7 +598,7 @@ export function OasisAuthScreen({
               </>
             ) : (
               <>
-                Already have an account?{' '}
+                {mode === 'forgot' ? 'Remembered your password?' : 'Already have an account?'}{' '}
                 <button
                   type="button"
                   onClick={() => {

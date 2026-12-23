@@ -130,11 +130,23 @@ export default function CustomerAccountPage() {
     }
   };
 
+  const handleForgotPassword = async (email: string) => {
+    const res = await apiClient<{ message?: string }>('/auth/forgot-password', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
+    return (
+      res?.message ||
+      'If an account matches that email, we have sent a password reset link.'
+    );
+  };
+
   if (!loading && !user) {
     return (
       <OasisAuthScreen
         onLogin={handleLogin}
         onRegister={handleRegister}
+        onForgotPassword={handleForgotPassword}
         onGoogleCredential={handleGoogleCredential}
         googleClientId={googleClientId}
       />
