@@ -9,12 +9,10 @@ import {
   Compass,
   ArrowRight,
   Ticket,
-  Calendar,
   MapPin,
   HelpCircle,
   ChevronDown,
   Star,
-  Users,
   Zap,
   Instagram,
   Send,
@@ -69,7 +67,6 @@ const faqs = [
 export default function HomePage() {
   const [attractions, setAttractions] = useState<any[]>([]);
   const [packages, setPackages] = useState<any[]>([]);
-  const [events, setEvents] = useState<any[]>([]);
   const [operatingHours, setOperatingHours] = useState<any[]>([]);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
   const [loading, setLoading] = useState(true);
@@ -87,15 +84,13 @@ export default function HomePage() {
   useEffect(() => {
     async function loadHomeData() {
       try {
-        const [attrData, pkgData, evData, hoursData] = await Promise.all([
+        const [attrData, pkgData, hoursData] = await Promise.all([
           apiClient<any[]>('/attractions'),
           apiClient<any[]>('/packages'),
-          apiClient<any[]>('/events'),
           apiClient<any[]>('/scheduling/operating-hours'),
         ]);
         setAttractions(attrData || []);
         setPackages(pkgData || []);
-        setEvents(evData || []);
         setOperatingHours(hoursData || []);
       } catch {
         // Fallback if API is warming up
@@ -418,87 +413,8 @@ export default function HomePage() {
         <SectionTransitionBeam accent="cyan" />
         <BookingSteps />
 
-        {/* 9. Upcoming Events */}
+        {/* 9. Guest Reviews */}
         <SectionTransitionBeam accent="purple" />
-        <section className="py-20">
-          <div className="max-w-7xl mx-auto px-6">
-            <ScrollReveal>
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-oasis-coral">
-                    Group Celebrations &amp; Tournaments
-                  </span>
-                  <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-                    Upcoming Park Events &amp; Group Packages
-                  </h2>
-                </div>
-                <Link
-                  href="/events"
-                  className="mt-4 sm:mt-0 text-sm font-bold text-oasis-cyan hover:underline inline-flex items-center gap-1"
-                >
-                  Reserve an event space <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </ScrollReveal>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {events.map((ev, idx) => (
-                <motion.div
-                  key={ev.id}
-                  initial={{ opacity: 0, y: 28, scale: 0.97 }}
-                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
-                  viewport={{ once: true, amount: 0.15 }}
-                  transition={{ duration: 0.55, delay: idx * 0.12, ease: [0.22, 1, 0.36, 1] }}
-                  whileHover={{ y: -6 }}
-                  className="group rounded-2xl overflow-hidden bg-oasis-card border border-slate-800 hover:border-oasis-purple/60 hover:shadow-[0_20px_44px_-16px_rgba(124,58,237,0.4)] transition-colors flex flex-col"
-                >
-                  {ev.coverImageUrl && (
-                    <div className="h-44 overflow-hidden relative">
-                      <img
-                        src={ev.coverImageUrl}
-                        alt={ev.title}
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[10px] font-black uppercase bg-oasis-purple text-white">
-                        {ev.eventType.replace('_', ' ')}
-                      </span>
-                    </div>
-                  )}
-                  <div className="p-5 flex-1 flex flex-col">
-                    <div className="flex items-center gap-2 text-xs text-oasis-cyan mb-2">
-                      <Calendar className="w-3.5 h-3.5" />
-                      {new Date(ev.eventDate).toLocaleDateString('en-NG', {
-                        weekday: 'short',
-                        month: 'short',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}
-                    </div>
-                    <h3 className="text-lg font-bold text-white mb-2">{ev.title}</h3>
-                    <p className="text-xs text-slate-400 mb-4 flex-1 line-clamp-3">
-                      {ev.description}
-                    </p>
-                    <div className="flex items-center justify-between text-xs pt-3 border-t border-slate-800">
-                      <span className="text-slate-300 flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5 text-oasis-yellow" />
-                        {ev.remainingSpaces} of {ev.maxAttendees} spots open
-                      </span>
-                      <Link
-                        href="/events"
-                        className="font-bold text-oasis-yellow hover:underline"
-                      >
-                        Reserve →
-                      </Link>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* 10 & 11. Guest Reviews & Park Highlights */}
-        <SectionTransitionBeam accent="cyan" />
         <ScrollReveal>
           <GuestReviews />
         </ScrollReveal>
