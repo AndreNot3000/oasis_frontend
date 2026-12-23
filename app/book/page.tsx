@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { PrintableQrReceipt } from '@/components/printable-qr-receipt';
 import { apiClient } from '@/lib/api-client';
 import { formatCurrency } from '@/lib/utils';
 
@@ -410,9 +411,9 @@ function BookingWizardInner() {
   };
 
   return (
-    <div className="max-w-7xl w-full mx-auto px-6 py-10">
+    <div className="max-w-7xl w-full mx-auto px-6 py-10 print:p-0 print:max-w-4xl">
       {/* Progress Stepper */}
-      <div className="mb-10">
+      <div className="mb-10 print:hidden">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-oasis-purple/15 border border-oasis-purple/40 text-oasis-cyan text-xs font-bold uppercase mb-3">
           <Sparkles className="w-3.5 h-3.5" /> Real-Time Reservation Engine
         </div>
@@ -452,7 +453,7 @@ function BookingWizardInner() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start print:block">
         {/* Main Step Container */}
         <div className="lg:col-span-8 space-y-6">
           {step === 1 && (
@@ -1184,114 +1185,36 @@ function BookingWizardInner() {
           )}
 
           {step === 6 && activeHold && (
-            <div className="p-7 rounded-3xl bg-oasis-card border border-emerald-500/40 space-y-6">
-              <div className="flex items-center gap-3">
-                <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400">
-                  <CheckCircle2 className="w-7 h-7" />
-                </div>
-                <div>
-                  <span className="text-xs font-bold uppercase text-emerald-400">
-                    Booking Confirmed &amp; Paid
-                  </span>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white">
-                    Your Digital QR Tickets Are Ready!
-                  </h2>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-oasis-navy border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                <div>
-                  Booking Reference:{' '}
-                  <span className="font-mono font-black text-oasis-yellow text-sm">
-                    {activeHold.reference}
-                  </span>
-                </div>
-                <div>
-                  Sent to: <span className="font-bold text-oasis-cyan">{email}</span>
-                </div>
-              </div>
-
-              {issuedTickets.length > 0 && (() => {
-                const masterTicket = issuedTickets[0];
-                return (
-                  <div className="p-6 rounded-2xl bg-oasis-navy border border-oasis-cyan/30 flex flex-col md:flex-row items-center gap-7">
-                    <div className="flex flex-col items-center text-center space-y-2.5 flex-shrink-0">
-                      <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        All-In-One Master QR Pass
-                      </span>
-                      {masterTicket.qrDataUrl && (
-                        <img
-                          src={masterTicket.qrDataUrl}
-                          alt={masterTicket.ticketCode}
-                          className="w-48 h-48 rounded-2xl border-4 border-white shadow-xl"
-                        />
-                      )}
-                      <div className="font-mono text-sm font-black text-oasis-yellow">
-                        {activeHold.reference}
-                      </div>
-                      <div className="text-[11px] text-slate-400">
-                        Scan once at the gate to view &amp; admit all passes
-                      </div>
-                    </div>
-
-                    <div className="flex-1 w-full space-y-3">
-                      <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                        Included Passes ({issuedTickets.length}) • Visitor:{' '}
-                        <span className="text-white">
-                          {masterTicket.visitorName || `${firstName} ${lastName}`}
-                        </span>
-                      </div>
-                      <div className="space-y-2">
-                        {issuedTickets.map((tkt: any) => (
-                          <div
-                            key={tkt.id}
-                            className="p-3.5 rounded-xl bg-oasis-card border border-slate-800 flex items-center justify-between gap-3 text-xs"
-                          >
-                            <div>
-                              <div className="font-bold text-white">{tkt.title}</div>
-                              <div className="font-mono text-[11px] text-oasis-cyan">
-                                {tkt.ticketCode}
-                              </div>
-                            </div>
-                            <div className="text-right">
-                              <span className="font-black text-oasis-yellow">
-                                {tkt.remainingQuantity} / {tkt.totalQuantity}
-                              </span>
-                              <div className="text-[10px] text-slate-400">
-                                Valid Admissions
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-purple text-white"
-                >
-                  Print / Save PDF Passes
-                </button>
-                <Link
-                  href={`/lookup?ref=${encodeURIComponent(
-                    activeHold.reference,
-                  )}&email=${encodeURIComponent(email)}`}
-                  className="px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-navy text-oasis-cyan border border-slate-700"
-                >
-                  Open in Ticket Lookup
-                </Link>
-              </div>
-            </div>
+            <PrintableQrReceipt
+              badgeLabel="Booking Confirmed & Paid"
+              bookingReference={activeHold.reference}
+              customerEmail={email}
+              tickets={issuedTickets}
+              actions={
+                <>
+                  <button
+                    type="button"
+                    onClick={() => window.print()}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-purple text-white"
+                  >
+                    Print / Save PDF Passes
+                  </button>
+                  <Link
+                    href={`/lookup?ref=${encodeURIComponent(
+                      activeHold.reference,
+                    )}&email=${encodeURIComponent(email)}`}
+                    className="px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-navy text-oasis-cyan border border-slate-700"
+                  >
+                    Open in Ticket Lookup
+                  </Link>
+                </>
+              }
+            />
           )}
         </div>
 
         {/* Live Order Summary Sidebar */}
-        <aside className="lg:col-span-4 p-6 rounded-2xl bg-oasis-card border border-slate-800 sticky top-24 space-y-5">
+        <aside className="print:hidden lg:col-span-4 p-6 rounded-2xl bg-oasis-card border border-slate-800 sticky top-24 space-y-5">
           <div className="flex items-center justify-between border-b border-slate-800 pb-3">
             <h3 className="font-black text-white text-base flex items-center gap-2">
               <Ticket className="w-4 h-4 text-oasis-coral" /> Order Summary
@@ -1352,7 +1275,7 @@ function BookingWizardInner() {
 
 export default function BookingPage() {
   return (
-    <div className="flex flex-col min-h-screen bg-oasis-navy">
+    <div className="flex flex-col min-h-screen bg-oasis-navy print:bg-white print:min-h-0">
       <SiteHeader />
       <main className="flex-1">
         <Suspense

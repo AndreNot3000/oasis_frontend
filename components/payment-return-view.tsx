@@ -10,11 +10,11 @@ import {
   CreditCard,
   Loader2,
   Printer,
-  QrCode,
   Search,
 } from 'lucide-react';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { PrintableQrReceipt } from '@/components/printable-qr-receipt';
 import { apiClient } from '@/lib/api-client';
 
 const POLL_INTERVAL_MS = 3500;
@@ -172,111 +172,37 @@ function PaymentReturnInner({ provider }: { provider: Provider }) {
   const displayBooking = resolvedBooking || bookingParam;
 
   return (
-    <div className="max-w-4xl w-full mx-auto px-6 py-12 sm:py-16">
+    <div className="max-w-4xl w-full mx-auto px-6 py-12 sm:py-16 print:p-0">
       {phase === 'verified' && masterTicket ? (
-        <div className="p-6 sm:p-8 rounded-3xl bg-oasis-card border border-emerald-500/40 space-y-6 shadow-2xl">
-          <div className="flex items-center gap-3">
-            <div className="h-12 w-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
-              <CheckCircle2 className="w-7 h-7" />
-            </div>
-            <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                {copy.badgeLabel}
-              </span>
-              <h1 className="text-2xl sm:text-3xl font-black text-white">
-                Your Digital QR Tickets Are Ready!
-              </h1>
-            </div>
-          </div>
-
-          <div className="p-4 rounded-xl bg-oasis-navy border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-            <div>
-              Booking Reference:{' '}
-              <span className="font-mono font-black text-oasis-yellow text-sm">
-                {displayBooking}
-              </span>
-            </div>
-            {customerEmail && (
-              <div>
-                Booked under: <span className="font-bold text-oasis-cyan">{customerEmail}</span>
-              </div>
-            )}
-          </div>
-
-          <div className="p-6 rounded-2xl bg-oasis-navy border border-oasis-cyan/30 flex flex-col md:flex-row items-center gap-7">
-            <div className="flex flex-col items-center text-center space-y-2.5 flex-shrink-0">
-              <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                All-In-One Master QR Pass
-              </span>
-              {masterTicket.qrDataUrl && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={masterTicket.qrDataUrl}
-                  alt={`QR ticket for ${displayBooking}`}
-                  className="w-52 h-52 sm:w-56 sm:h-56 rounded-2xl border-4 border-white shadow-xl bg-white"
-                />
-              )}
-              <div className="font-mono text-sm font-black text-oasis-yellow">{displayBooking}</div>
-              <div className="text-[11px] text-slate-400 flex items-center gap-1">
-                <QrCode className="w-3.5 h-3.5 text-oasis-cyan" />
-                Scan once at the gate to view &amp; admit all passes
-              </div>
-            </div>
-
-            <div className="flex-1 w-full space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                Included Passes ({tickets.length})
-                {masterTicket.visitorName ? (
-                  <>
-                    {' '}
-                    • Visitor: <span className="text-white">{masterTicket.visitorName}</span>
-                  </>
-                ) : null}
-              </div>
-              <div className="space-y-2">
-                {tickets.map((tkt: any) => (
-                  <div
-                    key={tkt.id}
-                    className="p-3.5 rounded-xl bg-oasis-card border border-slate-800 flex items-center justify-between gap-3 text-xs"
-                  >
-                    <div>
-                      <div className="font-bold text-white">{tkt.title}</div>
-                      <div className="font-mono text-[11px] text-oasis-cyan">{tkt.ticketCode}</div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="font-black text-oasis-yellow">
-                        {tkt.remainingQuantity} / {tkt.totalQuantity}
-                      </span>
-                      <div className="text-[10px] text-slate-400">Valid Admissions</div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-800">
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-purple text-white hover:opacity-90 transition-opacity"
-            >
-              <Printer className="w-4 h-4" /> Print / Save PDF Passes
-            </button>
-            <Link
-              href={lookupHref()}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-navy text-oasis-cyan border border-slate-700 hover:border-oasis-cyan/60 transition-colors"
-            >
-              <Search className="w-4 h-4" /> Open in Ticket Lookup
-            </Link>
-            <Link
-              href="/book"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10 transition-colors"
-            >
-              Book Another Visit
-            </Link>
-          </div>
-        </div>
+        <PrintableQrReceipt
+          badgeLabel={copy.badgeLabel}
+          bookingReference={displayBooking}
+          customerEmail={customerEmail}
+          tickets={tickets}
+          actions={
+            <>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-purple text-white hover:opacity-90 transition-opacity"
+              >
+                <Printer className="w-4 h-4" /> Print / Save PDF Passes
+              </button>
+              <Link
+                href={lookupHref()}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-oasis-navy text-oasis-cyan border border-slate-700 hover:border-oasis-cyan/60 transition-colors"
+              >
+                <Search className="w-4 h-4" /> Open in Ticket Lookup
+              </Link>
+              <Link
+                href="/book"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold bg-white/5 text-slate-200 border border-white/10 hover:bg-white/10 transition-colors"
+              >
+                Book Another Visit
+              </Link>
+            </>
+          }
+        />
       ) : (
         <div className="max-w-xl mx-auto p-8 rounded-3xl bg-oasis-card border border-slate-800 text-center space-y-5">
           {phase === 'checking' && (
@@ -411,7 +337,7 @@ function PaymentReturnInner({ provider }: { provider: Provider }) {
 
 export function PaymentReturnView({ provider }: { provider: Provider }) {
   return (
-    <div className="flex flex-col min-h-screen bg-oasis-navy">
+    <div className="flex flex-col min-h-screen bg-oasis-navy print:bg-white print:min-h-0">
       <SiteHeader />
       <main className="flex-1">
         <Suspense

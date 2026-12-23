@@ -25,7 +25,7 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 backdrop-blur-xl bg-[#040611]/80 border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.45)] px-4 sm:px-6 lg:px-8 py-3">
+    <header className="print:hidden sticky top-0 z-50 backdrop-blur-xl bg-[#040611]/80 border-b border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.45)] px-4 sm:px-6 lg:px-8 py-3">
       {/* Subtle Top Neon Hairline */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-cyan-400/35 to-transparent" />
 
