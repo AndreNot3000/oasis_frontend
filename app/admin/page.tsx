@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import {
   LayoutDashboard,
-  Ticket,
   QrCode,
   CreditCard,
   Sliders,
@@ -15,7 +14,6 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react';
-import { WalkInPosTab } from '@/components/admin/walk-in-pos-tab';
 import { ScannerCheckInTab } from '@/components/admin/scanner-checkin-tab';
 import { BookingsPaymentsTab } from '@/components/admin/bookings-payments-tab';
 import { CatalogOpsTab } from '@/components/admin/catalog-ops-tab';
@@ -26,7 +24,6 @@ import { formatCurrency } from '@/lib/utils';
 
 type AdminTab =
   | 'overview'
-  | 'walkin'
   | 'scanner'
   | 'bookings'
   | 'catalog'
@@ -157,7 +154,7 @@ export default function AdminDashboardPage() {
               </h1>
               <p className="text-xs text-slate-400">
                 Sign in with an authorized Administrator or Venue Staff account
-                to access POS, QR turnstiles, capacity, and financial controls.
+                to access bookings, QR turnstiles, capacity, and financial controls.
               </p>
             </div>
 
@@ -340,11 +337,6 @@ export default function AdminDashboardPage() {
                   icon: LayoutDashboard,
                 },
                 {
-                  id: 'walkin' as AdminTab,
-                  label: 'Walk-In POS',
-                  icon: Ticket,
-                },
-                {
                   id: 'scanner' as AdminTab,
                   label: 'QR Scanner',
                   icon: QrCode,
@@ -488,10 +480,6 @@ export default function AdminDashboardPage() {
                   </div>
                 </div>
               </div>
-            )}
-
-            {activeTab === 'walkin' && (
-              <WalkInPosTab onBookingCreated={loadDashboard} />
             )}
 
             {activeTab === 'scanner' && <ScannerCheckInTab />}
