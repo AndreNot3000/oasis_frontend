@@ -2,333 +2,340 @@
 
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Sparkles, Star } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  Quote,
+  Sparkles,
+  Star,
+} from 'lucide-react';
 
 export interface GuestReview {
   name: string;
+  initials: string;
   role: string;
+  highlight: string;
   quote: string;
   rating: number;
-  image: string;
+  gradient: string;
 }
 
-const AUTOPLAY_MS = 5000;
+const AUTOPLAY_MS = 5500;
 
 const DEFAULT_REVIEWS: GuestReview[] = [
   {
-    name: 'Adaeze Martins',
-    role: 'Family weekend visitor',
+    name: 'Adaeze M.',
+    initials: 'AM',
+    role: 'Weekend Squad Visitor',
+    highlight: '100 Tokens · Squad Pass',
     quote:
-      'We booked the family weekend adventure online and scanning our phone at the gate took five seconds. The kids spent two non-stop hours in the soft play and bumper arena.',
+      'We loaded the 100 Tokens Squad Pass onto our VIP Access Card and played 9D VR, Twins Moto, and Tekken 6 all afternoon. Best part is our leftover tokens stayed on the card for our next visit!',
     rating: 5,
-    image:
-      'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=900&q=85',
+    gradient: 'from-cyan-400 to-sky-500',
   },
   {
-    name: 'Seyi Balogun',
-    role: 'Corporate team lead',
+    name: 'Seyi B.',
+    initials: 'SB',
+    role: 'Group Outing Host',
+    highlight: '300 Tokens · Ultimate Crown',
     quote:
-      'We hosted a forty-person team night here. The simulators and the VR arena were electric, and there were zero queues because our slots were allocated in advance.',
+      'Came with a group of 12 and picked up the 300 Tokens package. 6 Players Fishing, City Race Twins, and Basketball Machine kept everyone competing the entire evening.',
     rating: 5,
-    image:
-      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=900&q=85',
+    gradient: 'from-amber-400 to-orange-500',
   },
   {
-    name: 'Chisom Nwachukwu',
-    role: 'Birthday host',
+    name: 'Chisom N.',
+    initials: 'CN',
+    role: 'Birthday Hangout',
+    highlight: 'VIP Card + Arcade Games',
     quote:
-      'Half of our guests arrived twenty minutes late, and partial check-in made admission effortless. It was the easiest party I have ever organised.',
+      'The kids could not get enough of Transformer, Speed Moto Small, and Cotton Candy, while the Tide House claw machines were an instant hit. Super lively vibe at Lagere!',
     rating: 5,
-    image:
-      'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85',
+    gradient: 'from-fuchsia-400 to-pink-500',
   },
   {
-    name: 'Tunde Adeyemi',
-    role: 'Weekend regular',
+    name: 'Tunde A.',
+    initials: 'TA',
+    role: 'Returning Cardholder',
+    highlight: 'Top-Up · 30 Tokens',
     quote:
-      'Pay-per-play credits on one pass mean no coins and no fuss. I top up once and tap my way around the whole arcade hall.',
+      'Having the VIP Access Card makes every drop-in effortless. Whenever my balance runs low, I grab the ₦15,000 Top-Up online and jump straight onto 360 VR and Star Air Hockey.',
     rating: 5,
-    image:
-      'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=900&q=85',
+    gradient: 'from-emerald-400 to-teal-500',
   },
   {
-    name: 'Ngozi Okafor',
-    role: 'School trip organiser',
+    name: 'Ngozi O.',
+    initials: 'NO',
+    role: 'Family Weekend Visit',
+    highlight: 'Zero-Expiry Access Card',
     quote:
-      'Booking for a whole class was simple, the staff were wonderful with the children, and every pupil came home talking about their favourite ride.',
+      'No fumbling with loose coins or single-game tickets—everything runs off one sleek card, and any unused tokens wait safely on it anytime we come back.',
     rating: 5,
-    image:
-      'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&w=900&q=85',
+    gradient: 'from-violet-400 to-indigo-500',
   },
 ];
 
-function Stars({ count, className = 'w-3.5 h-3.5' }: { count: number; className?: string }) {
+function Stars({
+  count,
+  className = 'w-4 h-4',
+}: {
+  count: number;
+  className?: string;
+}) {
   return (
-    <div className="flex items-center gap-0.5" aria-hidden="true">
+    <div className="flex items-center gap-0.5" aria-label={`${count} out of 5 stars`}>
       {Array.from({ length: 5 }).map((_, i) => (
         <Star
           key={i}
-          className={`${className} ${i < count ? 'fill-[#F5B301] text-[#F5B301]' : 'fill-transparent text-white/20'}`}
+          className={`${className} ${
+            i < count
+              ? 'fill-oasis-yellow text-oasis-yellow'
+              : 'fill-transparent text-white/20'
+          }`}
+          aria-hidden="true"
         />
       ))}
     </div>
   );
 }
 
-const pad = (n: number) => String(n + 1).padStart(2, '0');
-
-export function GuestReviews({ reviews = DEFAULT_REVIEWS }: { reviews?: GuestReview[] }) {
+export function GuestReviews({
+  reviews = DEFAULT_REVIEWS,
+}: {
+  reviews?: GuestReview[];
+}) {
   const count = reviews.length;
   const [active, setActive] = useState(0);
-  const [direction, setDirection] = useState<'next' | 'prev' | null>(null);
-  // bumped on every navigation so the timer + progress bar always restart
   const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   const goTo = useCallback(
     (index: number) => {
+      if (count === 0) return;
       const target = ((index % count) + count) % count;
-      setDirection(target >= active ? 'next' : 'prev');
       setActive(target);
       setTick((t) => t + 1);
     },
-    [count, active]
+    [count],
   );
 
   const next = useCallback(() => {
-    setActive((current) => (current + 1) % count);
-    setDirection('next');
+    if (count === 0) return;
+    setActive((c) => (c + 1) % count);
     setTick((t) => t + 1);
   }, [count]);
 
   const prev = useCallback(() => {
-    setActive((current) => (current - 1 + count) % count);
-    setDirection('prev');
+    if (count === 0) return;
+    setActive((c) => (c - 1 + count) % count);
     setTick((t) => t + 1);
   }, [count]);
 
-  // Autoplay: never paused by hover; restarts on any navigation; cleaned up on change/unmount.
   useEffect(() => {
-    if (count < 2) return;
+    if (count < 2 || paused) return;
     const id = window.setTimeout(next, AUTOPLAY_MS);
     return () => window.clearTimeout(id);
-  }, [tick, count, next]);
+  }, [tick, count, paused, next]);
 
-  const current = reviews[active];
-  const previous = reviews[(active - 1 + count) % count];
-  const upcoming = reviews[(active + 1) % count];
-  const slideClass = direction === 'prev' ? 'rv-in-prev' : direction === 'next' ? 'rv-in-next' : '';
-  const fadeClass = direction ? 'rv-up' : '';
-
-  const arrowBase =
-    'inline-flex items-center justify-center w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur text-white shadow-[0_8px_20px_-8px_rgba(0,0,0,0.6)] transition-all duration-300 hover:bg-[#1478FF] hover:border-[#1478FF] hover:scale-110 hover:shadow-[0_12px_26px_-8px_rgba(20,120,255,0.6)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1478FF] focus-visible:ring-offset-0';
+  const current = reviews[active] || DEFAULT_REVIEWS[0];
 
   return (
     <section
       aria-labelledby="guest-reviews-heading"
-      className="py-14 sm:py-20 px-4 sm:px-6 bg-white/[0.02] border-y border-white/[0.07]"
+      className="py-14 sm:py-20 px-4 sm:px-6 bg-white/[0.02] border-y border-white/[0.07] overflow-hidden"
     >
-      <style>{`
-        @keyframes rv-in-next { from { opacity: .0; transform: translateX(28px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
-        @keyframes rv-in-prev { from { opacity: .0; transform: translateX(-28px) scale(.96); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
-        @keyframes rv-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-        @keyframes rv-zoom { from { transform: scale(1); } to { transform: scale(1.07); } }
-        @keyframes rv-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-        .rv-in-next { animation: rv-in-next 700ms cubic-bezier(.22,1,.36,1) both; }
-        .rv-in-prev { animation: rv-in-prev 700ms cubic-bezier(.22,1,.36,1) both; }
-        .rv-up { animation: rv-up 550ms cubic-bezier(.22,1,.36,1) both; }
-        .rv-zoom { animation: rv-zoom 9s ease-out forwards; }
-        .rv-progress { transform-origin: left; animation: rv-progress ${AUTOPLAY_MS}ms linear forwards; }
-        @media (prefers-reduced-motion: reduce) {
-          .rv-in-next, .rv-in-prev, .rv-up, .rv-zoom { animation: none; }
-        }
-      `}</style>
-
-      <div className="max-w-[1400px] mx-auto text-white flex flex-col">
-        {/* Header */}
-        <header className="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-          <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.18em] text-white/70">
-              <span className="w-2 h-2 rounded-full bg-[#1478FF]" />
-              Stories from real visits
-            </div>
+      <div className="max-w-7xl mx-auto space-y-8 sm:space-y-10">
+        {/* Top Header + Rating Pill */}
+        <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-oasis-cyan/10 border border-oasis-cyan/30 text-oasis-cyan text-[11px] font-extrabold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" /> Visitor Stories
+            </span>
             <h2
               id="guest-reviews-heading"
-              className="mt-4 text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.02]"
+              className="text-2xl sm:text-4xl lg:text-5xl font-black text-white tracking-tight leading-[1.08]"
             >
-              Loved by guests
-              <br />
-              who came for the fun.
+              Loved by guests who came to play.
             </h2>
-            <p className="mt-4 text-sm sm:text-base text-white/60 leading-relaxed max-w-md">
-              Families, friends and teams use their Oasis pass to skip the queues, play more and
-              make the day count.
+            <p className="text-xs sm:text-base text-slate-300 leading-relaxed max-w-xl">
+              From 9D VR thrills to 6-Player Fishing battles—see why squads, couples, and
+              families in Ile-Ife love playing with the Oasis VIP Access Card.
             </p>
           </div>
 
-          <div className="hidden md:flex items-center gap-3 text-white/55 text-sm leading-snug">
-            <span className="inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/20">
-              <Sparkles className="w-4 h-4" />
-            </span>
-            <p>
-              A better way to plan,
-              <br />
-              play and make memories.
-            </p>
+          <div className="inline-flex items-center gap-4 px-5 py-3.5 rounded-2xl bg-[#0b1026]/90 border border-white/10 shadow-xl self-start lg:self-auto shrink-0">
+            <div className="text-3xl font-black text-white leading-none">5.0</div>
+            <div className="space-y-1">
+              <Stars count={5} className="w-4 h-4" />
+              <div className="text-[11px] font-semibold text-slate-400">
+                Verified Oasis Arcade Feedback
+              </div>
+            </div>
           </div>
         </header>
 
-        {/* Showcase */}
-        <div className="flex-1 flex items-center py-8 sm:py-10">
-          <div className="w-full flex flex-col md:flex-row md:items-stretch gap-6 md:gap-6 xl:gap-5">
-            {/* 1. Previous customer card (xl+) */}
-            <div className="hidden xl:flex items-center">
-              <article
-                key={`prev-${active}`}
-                className={`${fadeClass} w-[210px] rounded-3xl bg-white/[0.06] backdrop-blur border border-white/10 shadow-[0_10px_30px_-14px_rgba(0,0,0,0.6)] p-4`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={previous.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="w-12 h-12 rounded-full object-cover"
-                />
-                <div className="mt-3 text-sm font-bold leading-tight">{previous.name}</div>
-                <div className="text-xs text-white/55">{previous.role}</div>
-                <div className="mt-4 text-[10px] uppercase tracking-wider text-white/45">
-                  Guest rating
-                </div>
-                <div className="flex items-center justify-between mt-1">
-                  <span className="text-2xl font-black">{previous.rating.toFixed(1)}</span>
-                  <Stars count={previous.rating} className="w-3 h-3" />
-                </div>
-              </article>
-            </div>
-
-            {/* 2. Previous arrow (xl+) */}
-            <div className="hidden xl:flex items-center">
-              <button type="button" onClick={prev} aria-label="Previous review" className={arrowBase}>
-                <ArrowLeft className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* 3. Main portrait */}
-            <div className="relative w-full md:w-[270px] lg:w-[300px] xl:w-[290px] shrink-0 h-[340px] sm:h-[420px] md:h-auto md:min-h-[440px] lg:min-h-[480px]">
+        {/* Responsive Main Layout */}
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch"
+        >
+          {/* Active Review Spotlight Card */}
+          <div className="lg:col-span-8 relative rounded-3xl p-[1.5px] bg-gradient-to-br from-cyan-400/50 via-fuchsia-500/35 to-amber-400/45 shadow-[0_24px_60px_-20px_rgba(0,240,255,0.22)]">
+            <div className="relative h-full rounded-[22.5px] bg-[#0a0f26]/95 backdrop-blur-xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between gap-8 overflow-hidden">
+              {/* Ambient Corner Glow */}
               <div
-                key={`portrait-${active}`}
-                className={`${slideClass} absolute inset-0 rounded-[28px] overflow-hidden shadow-[0_24px_50px_-20px_rgba(16,19,22,0.55)]`}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  key={`img-${active}`}
-                  src={current.image}
-                  alt={`Portrait of ${current.name}, ${current.role}`}
-                  className="rv-zoom absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-b from-white/15 via-transparent to-transparent" />
-                <span className="absolute bottom-4 right-4 text-xs font-bold tracking-widest text-white bg-black/35 backdrop-blur px-3 py-1.5 rounded-full">
-                  {pad(active)}
-                </span>
-              </div>
-            </div>
+                aria-hidden="true"
+                className="pointer-events-none absolute -top-24 -right-24 w-64 h-64 rounded-full bg-cyan-500/12 blur-3xl"
+              />
 
-            {/* 4. Active testimonial */}
-            <article
-              key={`content-${active}`}
-              className={`${slideClass} flex-1 min-w-0 flex flex-col justify-between md:py-2`}
-            >
-              <div>
-                <span
-                  aria-hidden="true"
-                  className="block font-serif text-7xl sm:text-8xl leading-[0.6] text-[#1478FF] h-10 sm:h-12"
+              <AnimatePresence mode="wait">
+                <motion.article
+                  key={current.name}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="relative z-10 flex-1 flex flex-col justify-between gap-7"
                 >
-                  &ldquo;
-                </span>
-                <blockquote className="mt-4 text-lg sm:text-xl 2xl:text-2xl leading-[1.55] font-medium max-w-xl">
-                  {current.quote}
-                </blockquote>
-              </div>
+                  {/* Top Badges Row */}
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-bold bg-white/[0.06] text-oasis-cyan border border-white/10">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <span>{current.highlight}</span>
+                    </span>
 
-              <div className="mt-8 pt-5 border-t border-white/10 flex items-end justify-between gap-4">
-                <div className="min-w-0">
-                  <div className="font-bold text-base truncate">{current.name}</div>
-                  <div className="text-sm text-white/55 truncate">{current.role}</div>
-                </div>
-                <div className="hidden sm:block text-right">
-                  <div className="text-[10px] uppercase tracking-wider text-white/45">
-                    Guest rating
+                    <div className="flex items-center gap-2">
+                      <Stars count={current.rating} className="w-3.5 h-3.5" />
+                      <span className="text-xs font-black text-white">
+                        {current.rating.toFixed(1)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2 justify-end">
-                    <span className="text-2xl font-black">{current.rating.toFixed(1)}</span>
-                    <Stars count={current.rating} />
-                  </div>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <button type="button" onClick={prev} aria-label="Previous review" className={`${arrowBase} xl:hidden shrink-0`}>
-                    <ArrowLeft className="w-5 h-5" />
-                  </button>
-                  <button type="button" onClick={next} aria-label="Next review" className={`${arrowBase} shrink-0`}>
-                    <ArrowRight className="w-5 h-5" />
-                  </button>
-                </div>
-              </div>
-              <div className="sm:hidden mt-3 flex items-center gap-2">
-                <span className="text-xl font-black">{current.rating.toFixed(1)}</span>
-                <Stars count={current.rating} />
-              </div>
-            </article>
 
-            {/* 5. Next customer preview (lg+) */}
-            <div className="hidden 2xl:flex items-center">
+                  {/* Quote */}
+                  <div className="space-y-4">
+                    <Quote
+                      className="w-8 h-8 sm:w-10 sm:h-10 text-oasis-cyan/60"
+                      aria-hidden="true"
+                    />
+                    <blockquote className="text-base sm:text-xl lg:text-2xl font-medium text-white/95 leading-relaxed">
+                      &ldquo;{current.quote}&rdquo;
+                    </blockquote>
+                  </div>
+
+                  {/* Reviewer Footer (Monogram Crest, No Stock Photos) */}
+                  <div className="pt-5 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
+                    <div className="flex items-center gap-3.5 min-w-0">
+                      <div
+                        aria-hidden="true"
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br ${current.gradient} flex items-center justify-center font-black text-sm sm:text-base text-slate-950 shadow-lg shrink-0`}
+                      >
+                        {current.initials}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-sm sm:text-base text-white truncate">
+                          {current.name}
+                        </div>
+                        <div className="text-xs text-slate-400 truncate">
+                          {current.role}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Controls */}
+                    <div className="flex items-center gap-2 ml-auto">
+                      <span className="text-[11px] font-mono text-slate-400 mr-1">
+                        {String(active + 1).padStart(2, '0')} /{' '}
+                        {String(count).padStart(2, '0')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={prev}
+                        aria-label="Previous review"
+                        className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.07] border border-white/15 text-white hover:bg-oasis-cyan hover:text-slate-950 hover:border-oasis-cyan transition-colors"
+                      >
+                        <ArrowLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={next}
+                        aria-label="Next review"
+                        className="inline-flex items-center justify-center w-10 h-10 rounded-full bg-white/[0.07] border border-white/15 text-white hover:bg-oasis-cyan hover:text-slate-950 hover:border-oasis-cyan transition-colors"
+                      >
+                        <ArrowRight className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.article>
+              </AnimatePresence>
+
+              {/* Progress Bar */}
               <div
-                key={`next-${active}`}
-                className={`${fadeClass} relative w-[260px] h-[300px] rounded-3xl overflow-hidden shadow-[0_16px_36px_-16px_rgba(0,0,0,0.6)]`}
+                aria-hidden="true"
+                className="relative z-10 w-full h-[2px] rounded-full bg-white/10 overflow-hidden"
               >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={upcoming.image}
-                  alt=""
-                  aria-hidden="true"
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
-                <div className="absolute top-3 left-3 text-[10px] uppercase tracking-wider font-bold text-white bg-white/20 backdrop-blur px-2.5 py-1 rounded-full">
-                  Next story
-                </div>
-                <div className="absolute bottom-4 left-4 right-4 text-white">
-                  <div className="font-bold leading-tight">{upcoming.name}</div>
-                  <div className="text-xs text-white/70">{upcoming.role}</div>
-                  <div className="mt-2 flex items-center gap-1.5 text-sm font-bold">
-                    <Star className="w-3.5 h-3.5 fill-[#F5B301] text-[#F5B301]" aria-hidden="true" />
-                    {upcoming.rating.toFixed(1)}
-                  </div>
-                </div>
+                {!paused && (
+                  <motion.div
+                    key={`progress-${tick}-${active}`}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: AUTOPLAY_MS / 1000, ease: 'linear' }}
+                    style={{ transformOrigin: 'left' }}
+                    className="h-full w-full bg-gradient-to-r from-oasis-cyan to-oasis-yellow"
+                  />
+                )}
               </div>
             </div>
           </div>
-        </div>
 
-        {/* Footer */}
-        <footer className="grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-6">
-          <div className="flex flex-col sm:flex-row sm:justify-center lg:justify-start gap-3 order-2 lg:order-1">
-            <Link
-              href="/attractions"
-              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#1478FF] text-white text-sm font-bold transition-colors duration-300 hover:bg-[#3a8dff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1478FF] focus-visible:ring-offset-0 w-full sm:w-auto"
-            >
-              Explore the attractions
-              <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
-            </Link>
-            <Link
-              href="/book"
-              className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-white/25 text-sm font-bold transition-colors duration-300 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1478FF] focus-visible:ring-offset-0 w-full sm:w-auto"
-            >
-              Book your visit
-            </Link>
-          </div>
+          {/* Right Selector Queue (Desktop) / Compact Horizontal Dots (Mobile & Tablet) */}
+          <div className="lg:col-span-4 flex flex-col justify-between gap-3">
+            {/* Desktop List */}
+            <div className="hidden lg:flex flex-col gap-2.5 flex-1 justify-between">
+              {reviews.map((rev, idx) => {
+                const isSelected = idx === active;
+                return (
+                  <button
+                    key={rev.name}
+                    type="button"
+                    onClick={() => goTo(idx)}
+                    aria-current={isSelected ? 'true' : undefined}
+                    className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center gap-3 ${
+                      isSelected
+                        ? 'bg-white/[0.09] border-oasis-cyan/60 shadow-[0_10px_30px_-14px_rgba(0,240,255,0.45)]'
+                        : 'bg-[#0b1026]/65 border-white/10 hover:bg-white/[0.05] hover:border-white/20 opacity-80 hover:opacity-100'
+                    }`}
+                  >
+                    <div
+                      aria-hidden="true"
+                      className={`w-10 h-10 rounded-xl bg-gradient-to-br ${rev.gradient} flex items-center justify-center font-black text-xs text-slate-950 shrink-0`}
+                    >
+                      {rev.initials}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-sm text-white truncate">
+                          {rev.name}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-oasis-yellow shrink-0">
+                          <Star className="w-3 h-3 fill-oasis-yellow text-oasis-yellow" />
+                          {rev.rating.toFixed(1)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-400 truncate">
+                        {rev.highlight}
+                      </div>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
 
-          <div className="flex flex-col items-center gap-3 order-1 lg:order-2">
-            <div className="flex items-center gap-2" role="group" aria-label="Choose a review">
+            {/* Mobile / Tablet Compact Pill Switcher */}
+            <div className="flex lg:hidden items-center justify-center gap-2 py-1">
               {reviews.map((r, i) => (
                 <button
                   key={r.name}
@@ -336,21 +343,35 @@ export function GuestReviews({ reviews = DEFAULT_REVIEWS }: { reviews?: GuestRev
                   onClick={() => goTo(i)}
                   aria-label={`Show review ${i + 1} of ${count}: ${r.name}`}
                   aria-current={i === active ? 'true' : undefined}
-                  className={`h-2 rounded-full transition-all duration-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1478FF] focus-visible:ring-offset-0 ${
-                    i === active ? 'w-8 bg-[#1478FF]' : 'w-2 bg-white/20 hover:bg-white/40'
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    i === active ? 'w-7 bg-oasis-cyan' : 'w-2 bg-white/25 hover:bg-white/45'
                   }`}
                 />
               ))}
             </div>
-            <div className="w-40 sm:w-48 h-[3px] rounded-full bg-white/10 overflow-hidden" aria-hidden="true">
-              <div key={`progress-${tick}`} className="rv-progress h-full w-full rounded-full bg-[#1478FF]" />
-            </div>
+          </div>
+        </div>
+
+        {/* Action Footer */}
+        <footer className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full sm:w-auto">
+            <Link
+              href="/attractions"
+              className="group inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-gradient-to-r from-oasis-cyan to-sky-400 text-slate-950 text-xs sm:text-sm font-black shadow-lg hover:scale-[1.02] transition-all w-full sm:w-auto"
+            >
+              <span>Explore 12 Arcade Games</span>
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            </Link>
+            <Link
+              href="/book"
+              className="inline-flex items-center justify-center px-6 py-3.5 rounded-full border border-white/20 text-white text-xs sm:text-sm font-bold hover:bg-white/10 transition-colors w-full sm:w-auto"
+            >
+              Get VIP Card &amp; Tokens
+            </Link>
           </div>
 
-          <p className="hidden lg:block order-3 text-right text-sm text-white/50 leading-snug">
-            Made for families, friends
-            <br />
-            and every kind of fun.
+          <p className="text-xs text-slate-400 text-center sm:text-right">
+            Plot 8, Lagere, Ile-Ife • Tokens valid anytime, any day
           </p>
         </footer>
       </div>
