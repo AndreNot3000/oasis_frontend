@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { Clock, Mail, MapPin, Phone, Wrench } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 export const metadata: Metadata = {
   title: 'Under Maintenance — Oasis Amusement Park',
   description:

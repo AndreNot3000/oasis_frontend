@@ -25,7 +25,10 @@ export function middleware(request: NextRequest) {
 
   if (!MAINTENANCE_MODE) {
     if (pathname === '/maintenance') {
-      return NextResponse.redirect(new URL('/', request.url));
+      const homeUrl = request.nextUrl.clone();
+      homeUrl.pathname = '/';
+      homeUrl.search = '';
+      return NextResponse.redirect(homeUrl);
     }
     return NextResponse.next();
   }
@@ -38,7 +41,15 @@ export function middleware(request: NextRequest) {
     return NextResponse.next();
   }
 
-  const res = NextResponse.rewrite(new URL('/maintenance', request.url));
+  // Ensure internal rewrite never hits https://localhost (Caddy sets X-Forwarded-Proto: https)
+  const maintenanceUrl = request.nextUrl.clone();
+  maintenanceUrl.pathname = '/maintenance';
+  maintenanceUrl.search = '';
+  if (maintenanceUrl.hostname === 'localhost' || maintenanceUrl.hostname === '127.0.0.1') {
+    maintenanceUrl.protocol = 'http:';
+  }
+
+  const res = NextResponse.rewrite(maintenanceUrl);
   res.headers.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
   return res;
 }
