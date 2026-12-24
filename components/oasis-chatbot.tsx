@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { apiClient } from '@/lib/api-client';
+import { MAINTENANCE_MODE } from '@/lib/maintenance';
 
 interface ChatActionLink {
   label: string;
@@ -102,8 +103,12 @@ export function OasisChatbot() {
     }
   }, [open]);
 
-  // Never show the public guest concierge inside the restricted admin console.
-  if (pathname?.startsWith('/admin')) {
+  // Never show the public guest concierge inside the restricted admin console or maintenance screen.
+  if (
+    MAINTENANCE_MODE ||
+    pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/maintenance')
+  ) {
     return null;
   }
 
